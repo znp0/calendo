@@ -1,0 +1,33 @@
+{
+  "name": "calendo",
+  "version": "0.0.0",
+  "private": true,
+  "packageManager": "pnpm@12.22.0",
+  "engines": {
+    "node": "26.13.1",
+    "pnpm": "12.22.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "pnpm --filter @calendo/web dev",
+    "dev:api": "pnpm --filter @calendo/api dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test",
+    "test:integration": "turbo run test:integration",
+    "test:e2e": "pnpm --filter @calendo/web test:e2e",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "check": "pnpm format:check && pnpm lint && pnpm check-types && pnpm test && pnpm build",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "db:test:up": "docker compose -f compose.test.yaml up -d --wait",
+    "db:test:down": "docker compose -f compose.test.yaml down"
+  },
+  "devDependencies": {
+    "prettier": "3.9.6",
+    "turbo": "2.11.10",
+    "typescript": "6.0.3"
+  }
+}

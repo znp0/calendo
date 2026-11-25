@@ -1,0 +1,16 @@
+node_modules
+.next
+.turbo
+dist
+.test-dist
+coverage
+playwright-report
+test-results
+pnpm-lock.yaml
+AGENTS.md
+DESIGN.md
+skills-lock.json
+.agents
+.codex
+.aws
+.git
