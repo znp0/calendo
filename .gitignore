@@ -5,6 +5,7 @@ node_modules/
 out/
 dist/
 .test-dist/
+**/src/generated/
 coverage/
 playwright-report/
 test-results/

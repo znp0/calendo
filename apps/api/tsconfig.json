@@ -1,6 +1,6 @@
 {
   "extends": "@calendo/typescript-config/nestjs.json",
   "compilerOptions": { "outDir": "./dist", "rootDir": ".", "types": ["node"] },
-  "include": ["src/**/*.ts", "test/**/*.ts"],
+  "include": ["prisma.config.ts", "src/**/*.ts", "test/**/*.ts"],
   "exclude": ["node_modules", "dist", ".test-dist"]
 }

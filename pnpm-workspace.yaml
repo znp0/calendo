@@ -6,8 +6,10 @@ saveExact: true
 strictPeerDependencies: true
 allowBuilds:
   '@nestjs/core': false
+  '@prisma/engines': true
   '@scarf/scarf': false
   '@swc/core': true
   esbuild: true
+  prisma: false
   sharp: true
   unrs-resolver: true

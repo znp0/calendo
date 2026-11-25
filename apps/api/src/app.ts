@@ -14,9 +14,10 @@ export async function createApp(
   environment: Environment,
   logger: false | undefined = undefined,
 ): Promise<NestExpressApplication> {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
-    logger,
-  });
+  const app = await NestFactory.create<NestExpressApplication>(
+    AppModule.register(environment),
+    { logger },
+  );
 
   configureApp(app, environment);
   return app;

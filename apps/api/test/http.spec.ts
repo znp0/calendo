@@ -2,7 +2,7 @@ import 'reflect-metadata';
 
 import type { Server } from 'node:http';
 
-import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
+import { afterAll, beforeAll, describe, expect, it, jest } from '@jest/globals';
 import { ConflictException, Controller, Get, Post, Body } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
@@ -12,6 +12,9 @@ import request from 'supertest';
 import { configureApp } from '../src/app.js';
 import { AppModule } from '../src/app.module.js';
 import { validateEnvironment } from '../src/config/environment.js';
+import { PrismaService } from '../src/modules/prisma/prisma.service.js';
+
+const testDatabaseUrl = 'postgresql://test:test@localhost/calendo_test';
 
 class TestBodyDto {
   @IsString()
@@ -40,23 +43,25 @@ class TestErrorsController {
 describe('HTTP foundation', () => {
   let app: NestExpressApplication;
   let server: Server;
+  const queryRaw = jest.fn<() => Promise<unknown>>();
 
   beforeAll(async () => {
+    const environment = validateEnvironment({
+      NODE_ENV: 'test',
+      DATABASE_URL: testDatabaseUrl,
+    });
     const module = await Test.createTestingModule({
-      imports: [AppModule],
+      imports: [AppModule.register(environment)],
       controllers: [TestErrorsController],
-    }).compile();
+    })
+      .overrideProvider(PrismaService)
+      .useValue({ $queryRaw: queryRaw })
+      .compile();
 
     app = module.createNestApplication<NestExpressApplication>({
       logger: false,
     });
-    configureApp(
-      app,
-      validateEnvironment({
-        NODE_ENV: 'test',
-        DATABASE_URL: 'postgresql://test:test@localhost/calendo_test',
-      }),
-    );
+    configureApp(app, environment);
     await app.init();
     server = app.getHttpServer();
   });
@@ -89,6 +94,22 @@ describe('HTTP foundation', () => {
 
     expect(response.body.uptimeSeconds).toBeGreaterThanOrEqual(0);
     expect(response.headers['x-request-id']).toBe('test-request-42');
+  });
+
+  it('returns a sanitized readiness error when the database is unavailable', async () => {
+    queryRaw.mockRejectedValueOnce(new Error('private-database-credentials'));
+
+    const response = await request(server)
+      .get('/api/v1/health/ready')
+      .expect(503);
+
+    expect(response.body).toEqual({
+      code: 'SERVICE_UNAVAILABLE',
+      message: 'The service could not complete the request.',
+      requestId: response.headers['x-request-id'],
+    });
+    await request(server).get('/api/v1/health').expect(200);
+    expect(queryRaw).toHaveBeenCalledTimes(1);
   });
 
   it.each([
@@ -193,6 +214,9 @@ describe('HTTP foundation', () => {
       '400',
     );
     expect(
+      response.body.paths['/api/v1/health/ready'].get.responses,
+    ).toHaveProperty('503');
+    expect(
       response.body.components.schemas.ApiErrorDto.properties,
     ).toHaveProperty('fieldErrors');
     expect(response.body.components.securitySchemes).toHaveProperty('session');
@@ -202,20 +226,18 @@ describe('HTTP foundation', () => {
 
 describe('production defaults', () => {
   it('does not expose documentation unless explicitly enabled', async () => {
+    const environment = validateEnvironment({
+      NODE_ENV: 'production',
+      DATABASE_URL: testDatabaseUrl,
+    });
     const module = await Test.createTestingModule({
-      imports: [AppModule],
+      imports: [AppModule.register(environment)],
     }).compile();
     const app = module.createNestApplication<NestExpressApplication>({
       logger: false,
     });
 
-    configureApp(
-      app,
-      validateEnvironment({
-        NODE_ENV: 'production',
-        DATABASE_URL: 'postgresql://test:test@localhost/calendo_test',
-      }),
-    );
+    configureApp(app, environment);
 
     try {
       await app.init();

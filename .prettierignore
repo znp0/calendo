@@ -3,6 +3,7 @@ node_modules
 .turbo
 dist
 .test-dist
+apps/api/src/generated/prisma
 coverage
 playwright-report
 test-results

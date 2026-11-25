@@ -4,6 +4,7 @@ import {
   ApiOkResponse,
   ApiOperation,
   ApiTags,
+  ApiServiceUnavailableResponse,
 } from '@nestjs/swagger';
 
 import { ApiErrorDto } from '../../common/http/api-error.dto.js';
@@ -19,8 +20,7 @@ export class HealthController {
   @Get()
   @ApiOperation({
     summary: 'Check API liveness',
-    description:
-      'Confirms that HTTP requests can be served. Database readiness is added with Prisma in phase 2.',
+    description: 'Confirms that HTTP requests can be served.',
   })
   @ApiOkResponse({
     type: HealthResponseDto,
@@ -34,5 +34,13 @@ export class HealthController {
   @ApiBadRequestResponse({ type: ApiErrorDto })
   getHealth(@Query() query: HealthQueryDto): HealthResponseDto {
     return this.healthService.getHealth(query.details === 'true');
+  }
+
+  @Get('ready')
+  @ApiOperation({ summary: 'Check API and database readiness' })
+  @ApiOkResponse({ type: HealthResponseDto })
+  @ApiServiceUnavailableResponse({ type: ApiErrorDto })
+  getReadiness(): Promise<HealthResponseDto> {
+    return this.healthService.getReadiness();
   }
 }
