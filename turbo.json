@@ -22,6 +22,8 @@
         "HOST",
         "PORT",
         "DATABASE_URL",
+        "SESSION_SECRET",
+        "TRUST_PROXY",
         "SWAGGER_ENABLED",
         "API_PROXY_ORIGIN",
         "NEXT_TELEMETRY_DISABLED"

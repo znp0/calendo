@@ -1,6 +1,4 @@
-import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
-import { promisify } from 'node:util';
 
 import {
   afterAll,
@@ -11,44 +9,25 @@ import {
   it,
 } from '@jest/globals';
 import type { NestExpressApplication } from '@nestjs/platform-express';
-import { Client } from 'pg';
 import request from 'supertest';
 
-import { createApp } from '../src/app.js';
-import { validateEnvironment } from '../src/config/environment.js';
 import { PrismaService } from '../src/modules/prisma/prisma.service.js';
-import { getTestDatabaseUrl } from './support/test-database.js';
-
-const run = promisify(execFile);
+import { migrateTestDatabase } from './support/migrated-test-database.js';
+import { createTestApp } from './support/test-app.js';
+import { testSessionSecret } from './support/test-session.js';
 
 describe('Prisma migrations', () => {
-  const schema = `calendo_test_${randomUUID().replaceAll('-', '')}`;
-  let cleanupClient: Client | undefined;
+  let database: Awaited<ReturnType<typeof migrateTestDatabase>>;
   let app: NestExpressApplication;
   let prisma: PrismaService;
 
   beforeAll(async () => {
-    const connectionString = getTestDatabaseUrl(process.env);
-    const target = new URL(connectionString);
-    target.searchParams.set('schema', schema);
-    const databaseUrl = target.toString();
-
-    const client = new Client({
-      connectionString,
-      connectionTimeoutMillis: 5000,
+    database = await migrateTestDatabase();
+    app = await createTestApp({
+      NODE_ENV: 'test',
+      DATABASE_URL: database.databaseUrl,
+      SESSION_SECRET: testSessionSecret,
     });
-    await client.connect();
-    cleanupClient = client;
-
-    await run('pnpm', ['db:migrate'], {
-      env: { ...process.env, DATABASE_URL: databaseUrl },
-      timeout: 12_000,
-    });
-
-    app = await createApp(
-      validateEnvironment({ NODE_ENV: 'test', DATABASE_URL: databaseUrl }),
-      false,
-    );
     await app.init();
     prisma = app.get(PrismaService);
   });
@@ -57,11 +36,7 @@ describe('Prisma migrations', () => {
     try {
       await app?.close();
     } finally {
-      try {
-        await cleanupClient?.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
-      } finally {
-        await cleanupClient?.end();
-      }
+      await database?.close();
     }
   });
 

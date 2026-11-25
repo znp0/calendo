@@ -1,22 +1,22 @@
 import 'reflect-metadata';
 
-import { existsSync } from 'node:fs';
-import { loadEnvFile } from 'node:process';
-
 import { Logger } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 
-import { createApp } from './app.js';
-import { validateEnvironment } from './config/environment.js';
+import { AppModule } from './app.module.js';
+import { configureApp } from './app.js';
+import { environmentConfig } from './config/environment.js';
+import type { Environment } from './config/environment.js';
 
 async function bootstrap(): Promise<void> {
-  if (existsSync('.env')) {
-    loadEnvFile('.env');
-  }
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    abortOnError: false,
+  });
+  configureApp(app);
 
-  const environment = validateEnvironment(process.env);
-  const app = await createApp(environment);
-
-  await app.listen(environment.port, environment.host);
+  const { port, host } = app.get<Environment>(environmentConfig.KEY);
+  await app.listen(port, host);
 }
 
 bootstrap().catch(() => {

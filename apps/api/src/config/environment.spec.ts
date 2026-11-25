@@ -3,21 +3,26 @@ import { describe, expect, it } from '@jest/globals';
 import { validateEnvironment } from './environment.js';
 
 const databaseUrl = 'postgresql://test:test@127.0.0.1:5433/calendo_test';
+const validEnvironment = {
+  DATABASE_URL: databaseUrl,
+  SESSION_SECRET: 'disposable-environment-test-secret',
+};
 
 describe('environment validation', () => {
   it('supplies development defaults and disables Swagger by default in production', () => {
-    expect(validateEnvironment({ DATABASE_URL: databaseUrl })).toMatchObject({
+    expect(validateEnvironment(validEnvironment)).toMatchObject({
       port: 3001,
       host: '127.0.0.1',
+      trustProxy: false,
       swaggerEnabled: true,
     });
     expect(
-      validateEnvironment({ DATABASE_URL: databaseUrl, NODE_ENV: 'production' })
+      validateEnvironment({ ...validEnvironment, NODE_ENV: 'production' })
         .swaggerEnabled,
     ).toBe(false);
     expect(
       validateEnvironment({
-        DATABASE_URL: databaseUrl,
+        ...validEnvironment,
         NODE_ENV: 'production',
         SWAGGER_ENABLED: 'true',
       }).swaggerEnabled,
@@ -28,7 +33,7 @@ describe('environment validation', () => {
     'rejects invalid port %s',
     (port) => {
       expect(() =>
-        validateEnvironment({ DATABASE_URL: databaseUrl, PORT: port }),
+        validateEnvironment({ ...validEnvironment, PORT: port }),
       ).toThrow('PORT');
     },
   );
@@ -42,7 +47,9 @@ describe('environment validation', () => {
   ])(
     'rejects missing or non-PostgreSQL URLs without echoing credentials',
     (value) => {
-      expect(() => validateEnvironment({ DATABASE_URL: value })).toThrow(
+      expect(() =>
+        validateEnvironment({ ...validEnvironment, DATABASE_URL: value }),
+      ).toThrow(
         'DATABASE_URL must be a PostgreSQL connection URL with a database name.',
       );
     },
@@ -50,16 +57,35 @@ describe('environment validation', () => {
 
   it('rejects invalid flags, modes, and an empty host', () => {
     expect(() =>
-      validateEnvironment({ DATABASE_URL: databaseUrl, NODE_ENV: 'staging' }),
+      validateEnvironment({ ...validEnvironment, NODE_ENV: 'staging' }),
     ).toThrow('NODE_ENV');
     expect(() =>
       validateEnvironment({
-        DATABASE_URL: databaseUrl,
+        ...validEnvironment,
         SWAGGER_ENABLED: 'yes',
       }),
     ).toThrow('SWAGGER_ENABLED');
     expect(() =>
-      validateEnvironment({ DATABASE_URL: databaseUrl, HOST: '' }),
+      validateEnvironment({ ...validEnvironment, HOST: '' }),
     ).toThrow('HOST');
+  });
+
+  it.each([undefined, '', 'short-secret', ' '.repeat(32)])(
+    'rejects missing and invalid session secrets',
+    (value) => {
+      expect(() =>
+        validateEnvironment({ ...validEnvironment, SESSION_SECRET: value }),
+      ).toThrow('SESSION_SECRET');
+    },
+  );
+
+  it('enables proxy trust explicitly and rejects invalid flags', () => {
+    expect(
+      validateEnvironment({ ...validEnvironment, TRUST_PROXY: 'true' })
+        .trustProxy,
+    ).toBe(true);
+    expect(() =>
+      validateEnvironment({ ...validEnvironment, TRUST_PROXY: 'yes' }),
+    ).toThrow('TRUST_PROXY');
   });
 });

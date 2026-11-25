@@ -26,6 +26,8 @@ export default defineConfig({
         HOST: '127.0.0.1',
         PORT: '3001',
         DATABASE_URL: 'postgresql://test:test@127.0.0.1:5433/calendo_test',
+        SESSION_SECRET: 'disposable-playwright-session-secret',
+        TRUST_PROXY: 'false',
         SWAGGER_ENABLED: 'true',
       },
     },

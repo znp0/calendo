@@ -1,33 +1,24 @@
 import 'reflect-metadata';
 
-import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
-import { AppModule } from './app.module.js';
 import { ApiExceptionFilter } from './common/http/api-exception.filter.js';
 import { requestContext } from './common/http/request-context.middleware.js';
 import { createValidationPipe } from './common/http/validation.js';
+import { environmentConfig } from './config/environment.js';
 import type { Environment } from './config/environment.js';
+import { csrfHeader } from './modules/auth/csrf.guard.js';
+import { sessionCookieName } from './modules/auth/session.service.js';
 
-export async function createApp(
-  environment: Environment,
-  logger: false | undefined = undefined,
-): Promise<NestExpressApplication> {
-  const app = await NestFactory.create<NestExpressApplication>(
-    AppModule.register(environment),
-    { logger },
-  );
+export function configureApp(app: NestExpressApplication): void {
+  const environment = app.get<Environment>(environmentConfig.KEY);
 
-  configureApp(app, environment);
-  return app;
-}
-
-export function configureApp(
-  app: NestExpressApplication,
-  environment: Environment,
-): void {
   app.disable('x-powered-by');
+  if (environment.trustProxy) {
+    app.set('trust proxy', 1);
+  }
+
   app.use(requestContext);
   app.setGlobalPrefix('api/v1');
   app.useGlobalPipes(createValidationPipe());
@@ -38,11 +29,15 @@ export function configureApp(
     const config = new DocumentBuilder()
       .setTitle('Calendo API')
       .setDescription(
-        'Internal meeting room booking API. Health is public. Future protected endpoints use a session cookie and require X-CSRF-Token on state-changing requests.',
+        'Internal meeting room booking API. Protected endpoints use a session cookie. State-changing requests require X-CSRF-Token from GET /api/v1/auth/csrf.',
       )
       .setVersion('1.0.0')
-      .addCookieAuth('calendo.sid', { type: 'apiKey', in: 'cookie' }, 'session')
-      .addApiKey({ type: 'apiKey', in: 'header', name: 'X-CSRF-Token' }, 'csrf')
+      .addCookieAuth(
+        sessionCookieName,
+        { type: 'apiKey', in: 'cookie' },
+        'session',
+      )
+      .addApiKey({ type: 'apiKey', in: 'header', name: csrfHeader }, 'csrf')
       .build();
 
     SwaggerModule.setup(

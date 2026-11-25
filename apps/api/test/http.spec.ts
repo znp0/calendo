@@ -11,8 +11,15 @@ import request from 'supertest';
 
 import { configureApp } from '../src/app.js';
 import { AppModule } from '../src/app.module.js';
-import { validateEnvironment } from '../src/config/environment.js';
+import {
+  environmentConfig,
+  validateEnvironment,
+} from '../src/config/environment.js';
+import { Public } from '../src/modules/auth/auth.decorators.js';
+import { CsrfGuard } from '../src/modules/auth/csrf.guard.js';
 import { PrismaService } from '../src/modules/prisma/prisma.service.js';
+import { createTestApp } from './support/test-app.js';
+import { testSessionSecret } from './support/test-session.js';
 
 const testDatabaseUrl = 'postgresql://test:test@localhost/calendo_test';
 
@@ -22,6 +29,7 @@ class TestBodyDto {
 }
 
 // Test-only routes exercise the global pipeline without adding diagnostic writes to the API.
+@Public()
 @Controller('test-errors')
 class TestErrorsController {
   @Get('unexpected')
@@ -49,19 +57,24 @@ describe('HTTP foundation', () => {
     const environment = validateEnvironment({
       NODE_ENV: 'test',
       DATABASE_URL: testDatabaseUrl,
+      SESSION_SECRET: testSessionSecret,
     });
     const module = await Test.createTestingModule({
-      imports: [AppModule.register(environment)],
+      imports: [AppModule],
       controllers: [TestErrorsController],
     })
+      .overrideProvider(environmentConfig.KEY)
+      .useValue(environment)
       .overrideProvider(PrismaService)
       .useValue({ $queryRaw: queryRaw })
+      .overrideProvider(CsrfGuard)
+      .useValue({ canActivate: () => true })
       .compile();
 
     app = module.createNestApplication<NestExpressApplication>({
       logger: false,
     });
-    configureApp(app, environment);
+    configureApp(app);
     await app.init();
     server = app.getHttpServer();
   });
@@ -226,18 +239,11 @@ describe('HTTP foundation', () => {
 
 describe('production defaults', () => {
   it('does not expose documentation unless explicitly enabled', async () => {
-    const environment = validateEnvironment({
+    const app = await createTestApp({
       NODE_ENV: 'production',
       DATABASE_URL: testDatabaseUrl,
+      SESSION_SECRET: testSessionSecret,
     });
-    const module = await Test.createTestingModule({
-      imports: [AppModule.register(environment)],
-    }).compile();
-    const app = module.createNestApplication<NestExpressApplication>({
-      logger: false,
-    });
-
-    configureApp(app, environment);
 
     try {
       await app.init();

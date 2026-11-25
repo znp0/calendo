@@ -1,10 +1,18 @@
+import { registerAs } from '@nestjs/config';
+
 export interface Environment {
   nodeEnv: 'development' | 'test' | 'production';
   host: string;
   port: number;
   databaseUrl: string;
+  sessionSecret: string;
+  trustProxy: boolean;
   swaggerEnabled: boolean;
 }
+
+export const environmentConfig = registerAs('environment', () =>
+  validateEnvironment(process.env),
+);
 
 export function validateEnvironment(values: NodeJS.ProcessEnv): Environment {
   const nodeEnv = values.NODE_ENV ?? 'development';
@@ -53,6 +61,23 @@ export function validateEnvironment(values: NodeJS.ProcessEnv): Environment {
     );
   }
 
+  const sessionSecret = values.SESSION_SECRET ?? '';
+
+  if (
+    sessionSecret.trim() !== sessionSecret ||
+    Buffer.byteLength(sessionSecret) < 32
+  ) {
+    throw new Error(
+      'SESSION_SECRET must be at least 32 bytes without leading or trailing whitespace.',
+    );
+  }
+
+  const trustProxy = values.TRUST_PROXY ?? 'false';
+
+  if (trustProxy !== 'true' && trustProxy !== 'false') {
+    throw new Error('TRUST_PROXY must be true or false.');
+  }
+
   const swaggerValue = values.SWAGGER_ENABLED;
 
   if (
@@ -68,6 +93,8 @@ export function validateEnvironment(values: NodeJS.ProcessEnv): Environment {
     host,
     port,
     databaseUrl,
+    sessionSecret,
+    trustProxy: trustProxy === 'true',
     swaggerEnabled:
       swaggerValue === undefined
         ? nodeEnv !== 'production'
