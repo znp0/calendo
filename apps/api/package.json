@@ -1,0 +1,41 @@
+{
+  "name": "@calendo/api",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "nest start --watch",
+    "build": "nest build",
+    "start": "node dist/main.js",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "tsc --noEmit -p tsconfig.json",
+    "test": "tsc -p tsconfig.test.json && node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config jest.config.cjs",
+    "test:integration": "tsc -p tsconfig.test.json && node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config jest.integration.config.mjs --runInBand"
+  },
+  "dependencies": {
+    "@nestjs/common": "^12.0.1",
+    "@nestjs/core": "^12.0.1",
+    "@nestjs/platform-express": "^12.0.1",
+    "@nestjs/swagger": "12.0.5",
+    "class-transformer": "0.5.1",
+    "class-validator": "0.14.4",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1"
+  },
+  "devDependencies": {
+    "@calendo/eslint-config": "workspace:*",
+    "@calendo/typescript-config": "workspace:*",
+    "@jest/globals": "30.2.0",
+    "@nestjs/cli": "^12.0.0",
+    "@nestjs/testing": "^12.0.1",
+    "@types/express": "^5.0.0",
+    "@types/node": "^24.0.0",
+    "@types/pg": "8.23.1",
+    "@types/supertest": "^7.0.0",
+    "eslint": "9.39.5",
+    "jest": "30.2.0",
+    "pg": "8.23.1",
+    "supertest": "^7.0.0",
+    "typescript": "^6.0.2"
+  },
+  "type": "module"
+}

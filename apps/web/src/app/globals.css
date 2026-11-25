@@ -1,0 +1,87 @@
+@import 'tailwindcss';
+
+:root {
+  --background: #ffffff;
+  --foreground: #222222;
+  --primary: #ff385c;
+  --primary-active: #e00b41;
+  --primary-disabled: #ffd1da;
+  --primary-foreground: #ffffff;
+  --body: #3f3f3f;
+  --muted: #f7f7f7;
+  --muted-foreground: #6a6a6a;
+  --muted-soft: #929292;
+  --card: #ffffff;
+  --surface-strong: #f2f2f2;
+  --border: #dddddd;
+  --hairline-soft: #ebebeb;
+  --border-strong: #c1c1c1;
+  --destructive: #c13515;
+  --destructive-hover: #b32505;
+  --ring: #222222;
+  --radius: 0.5rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-body: var(--body);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-ring: var(--ring);
+  --radius-sm: 0.5rem;
+  --radius-md: 0.875rem;
+  --font-sans:
+    'Be Vietnam Pro', 'Noto Sans', system-ui, -apple-system, 'Segoe UI',
+    sans-serif;
+}
+
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 4px;
+  }
+}
+
+@layer components {
+  .brand {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  .page-title {
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.43;
+  }
+
+  .skip-link {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    transform: translateY(-200%);
+    border: 1px solid var(--foreground);
+    border-radius: var(--radius);
+    background: var(--background);
+    color: var(--foreground);
+    padding: 0.75rem 1.5rem;
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+}
