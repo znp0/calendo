@@ -4,9 +4,8 @@ import { existsSync } from 'node:fs';
 import { loadEnvFile } from 'node:process';
 
 import { Logger } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
 
-import { AppModule } from './app.module.js';
+import { createApp } from './app.js';
 import { validateEnvironment } from './config/environment.js';
 
 async function bootstrap(): Promise<void> {
@@ -15,9 +14,8 @@ async function bootstrap(): Promise<void> {
   }
 
   const environment = validateEnvironment(process.env);
-  const app = await NestFactory.create(AppModule);
+  const app = await createApp(environment);
 
-  app.enableShutdownHooks();
   await app.listen(environment.port, environment.host);
 }
 
