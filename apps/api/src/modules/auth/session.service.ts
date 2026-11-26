@@ -19,6 +19,7 @@ declare module 'express-session' {
   interface SessionData {
     csrfToken?: string;
     userId?: string;
+    sessionVersion?: number;
   }
 }
 
@@ -65,6 +66,30 @@ export class SessionService implements OnApplicationShutdown {
 
   onApplicationShutdown(): Promise<void> {
     return Promise.resolve(this.store.close());
+  }
+
+  async startAuthenticatedSession(
+    request: Request,
+    userId: string,
+    sessionVersion: number,
+  ): Promise<string> {
+    try {
+      await promisify(request.session.regenerate.bind(request.session))();
+    } catch {
+      throw new ServiceUnavailableException();
+    }
+
+    request.session.userId = userId;
+    request.session.sessionVersion = sessionVersion;
+    return this.getCsrfToken(request.session);
+  }
+
+  async destroy(currentSession: Request['session']): Promise<void> {
+    try {
+      await promisify(currentSession.destroy.bind(currentSession))();
+    } catch {
+      throw new ServiceUnavailableException();
+    }
   }
 
   async getCsrfToken(currentSession: Request['session']): Promise<string> {

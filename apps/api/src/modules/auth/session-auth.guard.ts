@@ -1,10 +1,11 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
+import type { Request } from 'express';
 
 import { PrismaService } from '../prisma/prisma.service.js';
 import { Public } from './auth.decorators.js';
-import type { AuthenticatedRequest } from './authenticated-request.js';
+import type { AuthenticatedUser } from './authenticated-request.js';
 
 @Injectable()
 export class SessionAuthGuard implements CanActivate {
@@ -23,15 +24,17 @@ export class SessionAuthGuard implements CanActivate {
       return true;
     }
 
-    const request = context.switchToHttp().getRequest<AuthenticatedRequest>();
-    const userId = request.session?.userId;
+    const request = context
+      .switchToHttp()
+      .getRequest<Request & { user?: AuthenticatedUser }>();
+    const { userId, sessionVersion } = request.session ?? {};
 
-    if (!userId) {
+    if (!userId || sessionVersion === undefined) {
       throw new UnauthorizedException('Sign in to continue.');
     }
 
     const user = await this.prisma.user.findUnique({
-      where: { id: userId, status: 'ACTIVE' },
+      where: { id: userId, status: 'ACTIVE', sessionVersion },
       select: { id: true, name: true, email: true, role: true },
     });
 

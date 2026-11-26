@@ -234,6 +234,12 @@ describe('HTTP foundation', () => {
     ).toHaveProperty('fieldErrors');
     expect(response.body.components.securitySchemes).toHaveProperty('session');
     expect(response.body.components.securitySchemes).toHaveProperty('csrf');
+    expect(response.body.paths['/api/v1/auth/login'].post.security).toEqual([
+      { session: [], csrf: [] },
+    ]);
+    expect(
+      response.body.paths['/api/v1/auth/password'].patch.responses,
+    ).toHaveProperty('204');
   });
 });
 
