@@ -14,17 +14,14 @@ function NativeSelect({
 }: NativeSelectProps) {
   return (
     <div
-      className={cn(
-        'group/native-select relative w-fit has-[select:disabled]:opacity-50',
-        className,
-      )}
+      className={cn('relative w-fit', className)}
       data-slot="native-select-wrapper"
       data-size={size}
     >
       <select
         data-slot="native-select"
         data-size={size}
-        className="min-h-14 w-full min-w-0 appearance-none rounded-sm border border-input bg-background py-3 pr-9 pl-3 text-base transition-colors outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=sm]:min-h-11 data-[size=sm]:py-2 data-[size=sm]:text-sm"
+        className="form-control min-h-14 w-full min-w-0 appearance-none rounded-sm py-3 pr-9 pl-3 transition-colors data-[size=sm]:min-h-11 data-[size=sm]:py-2 data-[size=sm]:text-sm"
         {...props}
       />
       <HugeiconsIcon

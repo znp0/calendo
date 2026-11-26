@@ -97,6 +97,7 @@ export function ChangePasswordForm() {
           {...register('currentPassword')}
           label="Current password"
           type="password"
+          placeholder="Enter current password"
           autoComplete="current-password"
           required
           readOnly={isSubmitting}
@@ -106,6 +107,7 @@ export function ChangePasswordForm() {
           {...register('newPassword')}
           label="New password"
           type="password"
+          placeholder="Enter new password"
           autoComplete="new-password"
           required
           readOnly={isSubmitting}
@@ -116,6 +118,7 @@ export function ChangePasswordForm() {
           {...register('confirmation')}
           label="Confirm new password"
           type="password"
+          placeholder="Re-enter new password"
           autoComplete="new-password"
           required
           readOnly={isSubmitting}

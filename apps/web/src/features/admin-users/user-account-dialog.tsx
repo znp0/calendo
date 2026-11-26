@@ -208,6 +208,7 @@ export function UserAccountDialog({
             <AccountField
               {...register('name')}
               label="Name"
+              placeholder="e.g. Nguyễn An"
               autoComplete="off"
               required
               readOnly={isSubmitting}
@@ -217,6 +218,7 @@ export function UserAccountDialog({
               {...register('email')}
               label="Work email"
               type="email"
+              placeholder="name@example.com"
               autoComplete="off"
               required
               readOnly={isSubmitting}
@@ -249,6 +251,7 @@ export function UserAccountDialog({
                 {...register('password')}
                 label="Initial password"
                 type="password"
+                placeholder="Set an initial password"
                 autoComplete="new-password"
                 required
                 readOnly={isSubmitting}

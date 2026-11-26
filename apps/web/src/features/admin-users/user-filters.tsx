@@ -54,6 +54,7 @@ export function UserFilterForm({
             id={`${id}-search`}
             type="search"
             name="search"
+            placeholder="e.g. Nguyễn An"
             maxLength={254}
           />
         </Field>
@@ -83,7 +84,12 @@ export function UserFilterForm({
           <Button type="submit" variant="outline">
             Apply filters
           </Button>
-          <Button type="reset" variant="ghost" size="sm" disabled={!isFiltered}>
+          <Button
+            type="reset"
+            variant="secondary"
+            size="sm"
+            disabled={!isFiltered}
+          >
             Clear filters
           </Button>
         </div>

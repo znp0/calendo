@@ -65,7 +65,7 @@ function SheetContent({
             aria-label="Close"
             render={
               <Button
-                variant="ghost"
+                variant="secondary"
                 className="absolute top-3 right-3"
                 size="icon"
               />

@@ -19,6 +19,9 @@
   --border-strong: #c1c1c1;
   --destructive: #c13515;
   --destructive-hover: #b32505;
+  --status-active: #dcfce7;
+  --status-active-border: #86efac;
+  --status-active-foreground: #166534;
   --ring: #222222;
   --radius: 0.5rem;
 }
@@ -42,6 +45,10 @@
   --color-input: var(--border-strong);
   --color-border: var(--border);
   --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-status-active: var(--status-active);
+  --color-status-active-border: var(--status-active-border);
+  --color-status-active-foreground: var(--status-active-foreground);
   --color-ring: var(--ring);
   --radius-sm: 0.5rem;
   --radius-md: 0.875rem;
@@ -69,6 +76,38 @@
 }
 
 @layer components {
+  .form-control {
+    border: 1px solid var(--border-strong);
+    background-color: var(--background);
+    color: var(--foreground);
+    color-scheme: light;
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+
+  @media (min-width: 744px) {
+    .form-control {
+      font-size: 0.9375rem;
+    }
+  }
+
+  .form-control:focus {
+    border-color: var(--primary);
+    outline: 2px solid var(--primary);
+    outline-offset: -2px;
+  }
+
+  .form-control[aria-invalid='true'] {
+    border-color: var(--destructive);
+    outline-color: var(--destructive);
+  }
+
+  .form-control:disabled {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    cursor: not-allowed;
+  }
+
   .brand {
     font-size: 1.375rem;
     font-weight: 700;

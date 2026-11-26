@@ -24,7 +24,7 @@ export type UserRecordAction = (
 
 function AccountStatus({ status }: { status: UserAccount['status'] }) {
   return (
-    <Badge variant={status === 'ACTIVE' ? 'secondary' : 'outline'}>
+    <Badge variant={status === 'ACTIVE' ? 'active' : 'outline'}>
       {USER_STATUS_LABELS[status]}
     </Badge>
   );
@@ -37,23 +37,24 @@ function RecordActions({
   account: UserAccount;
   onAction: UserRecordAction;
 }) {
-  const statusAction = account.status === 'ACTIVE' ? 'Deactivate' : 'Activate';
+  const isActive = account.status === 'ACTIVE';
+  const statusAction = isActive ? 'Deactivate' : 'Activate';
 
   return (
-    <div className="flex flex-wrap gap-1 min-[744px]:flex-nowrap min-[744px]:justify-end">
+    <div className="flex flex-wrap gap-2 min-[744px]:flex-nowrap min-[744px]:justify-end">
       <Button
-        variant="ghost"
+        variant="secondary"
         size="sm"
-        className="px-3"
+        className="px-2.5"
         aria-label={`Edit ${account.name}`}
         onClick={(event) => onAction('edit', account, event.currentTarget)}
       >
         Edit
       </Button>
       <Button
-        variant="ghost"
+        variant={isActive ? 'destructive' : 'secondary'}
         size="sm"
-        className="px-3"
+        className="px-2.5"
         aria-label={`${statusAction} ${account.name}`}
         onClick={(event) => onAction('status', account, event.currentTarget)}
       >

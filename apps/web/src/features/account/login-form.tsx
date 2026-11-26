@@ -64,6 +64,7 @@ export function LoginForm() {
           {...register('email')}
           label="Work email"
           type="email"
+          placeholder="name@example.com"
           autoComplete="username"
           required
           readOnly={isSubmitting}
@@ -73,6 +74,7 @@ export function LoginForm() {
           {...register('password')}
           label="Password"
           type="password"
+          placeholder="Enter your password"
           autoComplete="current-password"
           required
           readOnly={isSubmitting}
