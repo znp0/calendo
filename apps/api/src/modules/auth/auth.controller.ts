@@ -23,16 +23,19 @@ import {
 } from '@nestjs/swagger';
 import type { Request, Response } from 'express';
 
-import { ApiErrorDto } from '../../common/http/api-error.dto.js';
-import { Public } from './auth.decorators.js';
-import { AuthService } from './auth.service.js';
-import type { AuthenticatedRequest } from './authenticated-request.js';
-import { AuthenticatedUserDto } from './dto/authenticated-user.dto.js';
-import { ChangePasswordDto } from './dto/change-password.dto.js';
-import { CsrfTokenDto } from './dto/csrf-token.dto.js';
-import { LoginResponseDto } from './dto/login-response.dto.js';
-import { LoginDto } from './dto/login.dto.js';
-import { sessionCookieName, SessionService } from './session.service.js';
+import { ApiErrorDto } from '@/common/http/api-error.dto';
+import { Public } from '@/modules/auth/auth.decorators';
+import { AuthService } from '@/modules/auth/auth.service';
+import type { AuthenticatedRequest } from '@/modules/auth/authenticated-request';
+import { AuthenticatedUserDto } from '@/modules/auth/dto/authenticated-user.dto';
+import { ChangePasswordDto } from '@/modules/auth/dto/change-password.dto';
+import { CsrfTokenDto } from '@/modules/auth/dto/csrf-token.dto';
+import { LoginResponseDto } from '@/modules/auth/dto/login-response.dto';
+import { LoginDto } from '@/modules/auth/dto/login.dto';
+import {
+  sessionCookieName,
+  SessionService,
+} from '@/modules/auth/session.service';
 
 @ApiTags('auth')
 @Controller('auth')

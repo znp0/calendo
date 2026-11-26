@@ -1,3 +1,3 @@
-import { baseConfig } from './base.mjs';
+import { baseConfig } from '@calendo/eslint-config/base';
 
 export default baseConfig;

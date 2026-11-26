@@ -11,10 +11,10 @@ import {
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import request from 'supertest';
 
-import { PrismaService } from '../src/modules/prisma/prisma.service.js';
-import { migrateTestDatabase } from './support/migrated-test-database.js';
-import { createTestApp } from './support/test-app.js';
-import { testSessionSecret } from './support/test-session.js';
+import { PrismaService } from '@/modules/prisma/prisma.service';
+import { migrateTestDatabase } from '@test/support/migrated-test-database';
+import { createTestApp } from '@test/support/test-app';
+import { testSessionSecret } from '@test/support/test-session';
 
 describe('Prisma migrations', () => {
   let database: Awaited<ReturnType<typeof migrateTestDatabase>>;

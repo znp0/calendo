@@ -3,13 +3,13 @@ import 'reflect-metadata';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
-import { ApiExceptionFilter } from './common/http/api-exception.filter.js';
-import { requestContext } from './common/http/request-context.middleware.js';
-import { createValidationPipe } from './common/http/validation.js';
-import { environmentConfig } from './config/environment.js';
-import type { Environment } from './config/environment.js';
-import { csrfHeader } from './modules/auth/csrf.guard.js';
-import { sessionCookieName } from './modules/auth/session.service.js';
+import { ApiExceptionFilter } from '@/common/http/api-exception.filter';
+import { requestContext } from '@/common/http/request-context.middleware';
+import { createValidationPipe } from '@/common/http/validation';
+import { environmentConfig } from '@/config/environment';
+import type { Environment } from '@/config/environment';
+import { csrfHeader } from '@/modules/auth/csrf.guard';
+import { sessionCookieName } from '@/modules/auth/session.service';
 
 export function configureApp(app: NestExpressApplication): void {
   const environment = app.get<Environment>(environmentConfig.KEY);

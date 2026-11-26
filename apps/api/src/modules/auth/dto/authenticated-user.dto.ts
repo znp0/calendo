@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
-import { UserRole } from '../../../generated/prisma/enums.js';
-import type { AuthenticatedUser } from '../authenticated-request.js';
+import { UserRole } from '@/generated/prisma/enums';
+import type { AuthenticatedUser } from '@/modules/auth/authenticated-request';
 
 export class AuthenticatedUserDto implements AuthenticatedUser {
   @ApiProperty({ format: 'uuid' })

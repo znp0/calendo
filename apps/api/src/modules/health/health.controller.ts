@@ -7,11 +7,11 @@ import {
   ApiServiceUnavailableResponse,
 } from '@nestjs/swagger';
 
-import { ApiErrorDto } from '../../common/http/api-error.dto.js';
-import { Public } from '../auth/auth.decorators.js';
-import { HealthQueryDto } from './dto/health-query.dto.js';
-import { HealthResponseDto } from './dto/health-response.dto.js';
-import { HealthService } from './health.service.js';
+import { ApiErrorDto } from '@/common/http/api-error.dto';
+import { Public } from '@/modules/auth/auth.decorators';
+import { HealthQueryDto } from '@/modules/health/dto/health-query.dto';
+import { HealthResponseDto } from '@/modules/health/dto/health-response.dto';
+import { HealthService } from '@/modules/health/health.service';
 
 @ApiTags('health')
 @Public()

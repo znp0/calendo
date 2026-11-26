@@ -1,6 +1,6 @@
 import globals from 'globals';
 
-import { baseConfig } from './base.mjs';
+import { baseConfig } from '@calendo/eslint-config/base';
 
 export const nestjsConfig = [
   ...baseConfig,

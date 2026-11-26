@@ -15,13 +15,13 @@ import { verify } from 'argon2';
 import request from 'supertest';
 import type { Response } from 'supertest';
 
-import { Roles } from '../src/modules/auth/auth.decorators.js';
-import type { AuthenticatedRequest } from '../src/modules/auth/authenticated-request.js';
-import { hashPassword } from '../src/modules/auth/password.js';
-import { PrismaService } from '../src/modules/prisma/prisma.service.js';
-import { migrateTestDatabase } from './support/migrated-test-database.js';
-import { createTestApp } from './support/test-app.js';
-import { getSetCookie, testSessionSecret } from './support/test-session.js';
+import { Roles } from '@/modules/auth/auth.decorators';
+import type { AuthenticatedRequest } from '@/modules/auth/authenticated-request';
+import { hashPassword } from '@/modules/auth/password';
+import { PrismaService } from '@/modules/prisma/prisma.service';
+import { migrateTestDatabase } from '@test/support/migrated-test-database';
+import { createTestApp } from '@test/support/test-app';
+import { getSetCookie, testSessionSecret } from '@test/support/test-session';
 
 @Controller('test-auth')
 class TestAuthController {

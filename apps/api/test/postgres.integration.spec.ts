@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { Client } from 'pg';
 
-import { getTestDatabaseUrl } from './support/test-database.js';
+import { getTestDatabaseUrl } from '@test/support/test-database';
 
 describe('isolated PostgreSQL harness', () => {
   const schema = `calendo_test_${randomUUID().replaceAll('-', '')}`;

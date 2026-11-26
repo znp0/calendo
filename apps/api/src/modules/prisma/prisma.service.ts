@@ -2,9 +2,9 @@ import { Inject, Injectable } from '@nestjs/common';
 import type { OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { PrismaPg } from '@prisma/adapter-pg';
 
-import { environmentConfig } from '../../config/environment.js';
-import type { Environment } from '../../config/environment.js';
-import { PrismaClient } from '../../generated/prisma/client.js';
+import { environmentConfig } from '@/config/environment';
+import type { Environment } from '@/config/environment';
+import { PrismaClient } from '@/generated/prisma/client';
 
 @Injectable()
 export class PrismaService

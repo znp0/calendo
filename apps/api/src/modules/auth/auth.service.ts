@@ -7,11 +7,11 @@ import {
 import type { OnModuleInit } from '@nestjs/common';
 import { verify } from 'argon2';
 
-import { PrismaService } from '../prisma/prisma.service.js';
-import type { AuthenticatedUser } from './authenticated-request.js';
-import type { ChangePasswordDto } from './dto/change-password.dto.js';
-import type { LoginDto } from './dto/login.dto.js';
-import { hashPassword } from './password.js';
+import { PrismaService } from '@/modules/prisma/prisma.service';
+import type { AuthenticatedUser } from '@/modules/auth/authenticated-request';
+import type { ChangePasswordDto } from '@/modules/auth/dto/change-password.dto';
+import type { LoginDto } from '@/modules/auth/dto/login.dto';
+import { hashPassword } from '@/modules/auth/password';
 
 @Injectable()
 export class AuthService implements OnModuleInit {

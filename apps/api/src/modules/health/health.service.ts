@@ -1,7 +1,7 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 
-import { PrismaService } from '../prisma/prisma.service.js';
-import type { HealthResponseDto } from './dto/health-response.dto.js';
+import { PrismaService } from '@/modules/prisma/prisma.service';
+import type { HealthResponseDto } from '@/modules/health/dto/health-response.dto';
 
 @Injectable()
 export class HealthService {

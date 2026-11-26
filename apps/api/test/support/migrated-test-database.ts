@@ -4,7 +4,7 @@ import { promisify } from 'node:util';
 
 import { Client } from 'pg';
 
-import { getTestDatabaseUrl } from './test-database.js';
+import { getTestDatabaseUrl } from '@test/support/test-database';
 
 const run = promisify(execFile);
 

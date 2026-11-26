@@ -3,9 +3,9 @@ import type { CanActivate, ExecutionContext } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import type { Request } from 'express';
 
-import { PrismaService } from '../prisma/prisma.service.js';
-import { Public } from './auth.decorators.js';
-import type { AuthenticatedUser } from './authenticated-request.js';
+import { PrismaService } from '@/modules/prisma/prisma.service';
+import { Public } from '@/modules/auth/auth.decorators';
+import type { AuthenticatedUser } from '@/modules/auth/authenticated-request';
 
 @Injectable()
 export class SessionAuthGuard implements CanActivate {

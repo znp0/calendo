@@ -12,8 +12,8 @@ import connectPgSimple from 'connect-pg-simple';
 import session from 'express-session';
 import type { Request } from 'express';
 
-import { environmentConfig } from '../../config/environment.js';
-import type { Environment } from '../../config/environment.js';
+import { environmentConfig } from '@/config/environment';
+import type { Environment } from '@/config/environment';
 
 declare module 'express-session' {
   interface SessionData {

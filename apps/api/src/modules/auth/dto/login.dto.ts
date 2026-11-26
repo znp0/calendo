@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
 import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
 
-import { passwordLength } from '../password-policy.js';
+import { passwordLength } from '@/modules/auth/password-policy';
 
 export class LoginDto {
   @ApiProperty({ format: 'email', maxLength: 254 })

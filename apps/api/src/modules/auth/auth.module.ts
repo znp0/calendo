@@ -8,12 +8,12 @@ import type { MiddlewareConsumer, NestModule } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { rateLimit } from 'express-rate-limit';
 
-import { AuthController } from './auth.controller.js';
-import { AuthService } from './auth.service.js';
-import { CsrfGuard } from './csrf.guard.js';
-import { RolesGuard } from './roles.guard.js';
-import { SessionAuthGuard } from './session-auth.guard.js';
-import { SessionService } from './session.service.js';
+import { AuthController } from '@/modules/auth/auth.controller';
+import { AuthService } from '@/modules/auth/auth.service';
+import { CsrfGuard } from '@/modules/auth/csrf.guard';
+import { RolesGuard } from '@/modules/auth/roles.guard';
+import { SessionAuthGuard } from '@/modules/auth/session-auth.guard';
+import { SessionService } from '@/modules/auth/session.service';
 
 @Module({
   controllers: [AuthController],

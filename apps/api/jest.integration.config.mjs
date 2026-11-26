@@ -8,6 +8,10 @@ if (existsSync('.env')) {
 /** @type {import('jest').Config} */
 export default {
   testEnvironment: 'node',
+  moduleNameMapper: {
+    '^@/(.*)$': '<rootDir>/.test-dist/src/$1.js',
+    '^@test/(.*)$': '<rootDir>/.test-dist/test/$1.js',
+  },
   roots: ['<rootDir>/.test-dist/test'],
   testMatch: ['**/*.integration.spec.js'],
   transform: {},

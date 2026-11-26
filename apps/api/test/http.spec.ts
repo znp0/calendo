@@ -9,17 +9,14 @@ import { Test } from '@nestjs/testing';
 import { IsString } from 'class-validator';
 import request from 'supertest';
 
-import { configureApp } from '../src/app.js';
-import { AppModule } from '../src/app.module.js';
-import {
-  environmentConfig,
-  validateEnvironment,
-} from '../src/config/environment.js';
-import { Public } from '../src/modules/auth/auth.decorators.js';
-import { CsrfGuard } from '../src/modules/auth/csrf.guard.js';
-import { PrismaService } from '../src/modules/prisma/prisma.service.js';
-import { createTestApp } from './support/test-app.js';
-import { testSessionSecret } from './support/test-session.js';
+import { configureApp } from '@/app';
+import { AppModule } from '@/app.module';
+import { environmentConfig, validateEnvironment } from '@/config/environment';
+import { Public } from '@/modules/auth/auth.decorators';
+import { CsrfGuard } from '@/modules/auth/csrf.guard';
+import { PrismaService } from '@/modules/prisma/prisma.service';
+import { createTestApp } from '@test/support/test-app';
+import { testSessionSecret } from '@test/support/test-session';
 
 const testDatabaseUrl = 'postgresql://test:test@localhost/calendo_test';
 

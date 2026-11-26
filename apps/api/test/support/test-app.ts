@@ -2,12 +2,9 @@ import type { Type } from '@nestjs/common';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 
-import { AppModule } from '../../src/app.module.js';
-import { configureApp } from '../../src/app.js';
-import {
-  environmentConfig,
-  validateEnvironment,
-} from '../../src/config/environment.js';
+import { AppModule } from '@/app.module';
+import { configureApp } from '@/app';
+import { environmentConfig, validateEnvironment } from '@/config/environment';
 
 export async function createTestApp(
   values: NodeJS.ProcessEnv,

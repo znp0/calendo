@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { getTestDatabaseUrl } from './support/test-database.js';
+import { getTestDatabaseUrl } from '@test/support/test-database';
 
 describe('integration database isolation', () => {
   it.each([

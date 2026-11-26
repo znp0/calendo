@@ -18,6 +18,21 @@ export const baseConfig = [
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '\\.(?:[cm]?[jt]s|[jt]sx|css)$',
+              message: 'Use an extensionless module specifier.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
     files: ['**/*.{ts,tsx}'],
     rules: {
       '@typescript-eslint/consistent-type-imports': [

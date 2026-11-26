@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@jest/globals';
 
-import { validateEnvironment } from './environment.js';
+import { validateEnvironment } from '@/config/environment';
 
 const databaseUrl = 'postgresql://test:test@127.0.0.1:5433/calendo_test';
 const validEnvironment = {
