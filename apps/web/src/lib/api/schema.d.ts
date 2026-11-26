@@ -123,6 +123,45 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/rooms': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List rooms with discovery filters */
+    get: operations['RoomsController_list'];
+    put?: never;
+    /** Create an active room as an administrator */
+    post: operations['RoomsController_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/rooms/{id}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** Get room details, including inactive rooms */
+    get: operations['RoomsController_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Update a room or change its activation status as an administrator
+     * @description Deactivation preserves existing reservations.
+     */
+    patch: operations['RoomsController_update'];
+    trace?: never;
+  };
   '/api/v1/users': {
     parameters: {
       query?: never;
@@ -194,6 +233,14 @@ export interface components {
       /** Format: password */
       newPassword: string;
     };
+    CreateRoomDto: {
+      /** @description Amenity labels. An empty array clears all amenities on update. */
+      amenities?: string[];
+      capacity: number;
+      /** @description Floor label. */
+      location: string;
+      name: string;
+    };
     CreateUserDto: {
       /** Format: email */
       email: string;
@@ -225,6 +272,37 @@ export interface components {
       /** @description Token bound to the current session. */
       csrfToken: string;
       user: components['schemas']['AuthenticatedUserDto'];
+    };
+    RoomDto: {
+      amenities: string[];
+      capacity: number;
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: uuid */
+      id: string;
+      /** @description Floor label. */
+      location: string;
+      name: string;
+      status: components['schemas']['RoomStatus'];
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    RoomListDto: {
+      items: components['schemas']['RoomDto'][];
+      page: number;
+      pageSize: number;
+      total: number;
+    };
+    /** @enum {string} */
+    RoomStatus: 'ACTIVE' | 'INACTIVE';
+    UpdateRoomDto: {
+      /** @description Amenity labels. An empty array clears all amenities on update. */
+      amenities?: string[];
+      capacity?: number;
+      /** @description Floor label. */
+      location?: string;
+      name?: string;
+      status?: components['schemas']['RoomStatus'];
     };
     UpdateUserDto: {
       /** Format: email */
@@ -524,6 +602,201 @@ export interface operations {
         };
       };
       503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+    };
+  };
+  RoomsController_list: {
+    parameters: {
+      query?: {
+        /** @description Match every requested amenity by its exact label. Repeat the amenities parameter for multiple labels. */
+        amenities?: string[];
+        /** @description Case-insensitive match for the floor label. */
+        location?: string;
+        minCapacity?: number;
+        /** @description Case-insensitive substring of the room name. */
+        name?: string;
+        page?: number;
+        pageSize?: number;
+        status?: 'ACTIVE' | 'INACTIVE' | 'ALL';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RoomListDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+    };
+  };
+  RoomsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateRoomDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RoomDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+    };
+  };
+  RoomsController_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RoomDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+    };
+  };
+  RoomsController_update: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['UpdateRoomDto'];
+      };
+    };
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RoomDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      404: {
         headers: {
           [name: string]: unknown;
         };

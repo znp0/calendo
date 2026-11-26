@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+import { PaginationDto } from '@/common/http/pagination.dto';
 import { UserRole, UserStatus } from '@/generated/prisma/enums';
 
 export class UserDto {
@@ -25,16 +26,7 @@ export class UserDto {
   updatedAt!: Date;
 }
 
-export class UserListDto {
+export class UserListDto extends PaginationDto {
   @ApiProperty({ type: [UserDto] })
   items!: UserDto[];
-
-  @ApiProperty({ type: 'integer', minimum: 1 })
-  page!: number;
-
-  @ApiProperty({ type: 'integer', minimum: 1 })
-  pageSize!: number;
-
-  @ApiProperty({ type: 'integer', minimum: 0 })
-  total!: number;
 }
