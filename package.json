@@ -17,6 +17,7 @@
     "test": "turbo run test",
     "test:integration": "turbo run test:integration",
     "test:e2e": "pnpm --filter @calendo/web test:e2e",
+    "api:types": "pnpm --filter @calendo/api build && pnpm --filter @calendo/web api:types",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm format:check && pnpm lint && pnpm check-types && pnpm test && pnpm build",

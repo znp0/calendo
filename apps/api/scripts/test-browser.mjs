@@ -1,0 +1,97 @@
+import 'reflect-metadata';
+
+import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
+import { existsSync } from 'node:fs';
+import { loadEnvFile } from 'node:process';
+
+import { Client } from 'pg';
+
+import { validateEnvironment } from '../dist/config/environment.js';
+import { hashPassword } from '../dist/modules/auth/password.js';
+import { PrismaService } from '../dist/modules/prisma/prisma.service.js';
+import { getTestDatabaseUrl } from '../test/support/test-database.ts';
+
+if (existsSync('.env')) {
+  loadEnvFile('.env');
+}
+
+const connectionString = getTestDatabaseUrl(process.env);
+const schema = `calendo_browser_${randomUUID().replaceAll('-', '')}`;
+const database = new URL(connectionString);
+database.searchParams.set('schema', schema);
+const databaseUrl = database.toString();
+const password = 'disposable browser test password';
+const client = new Client({ connectionString, connectionTimeoutMillis: 5000 });
+await client.connect();
+
+try {
+  execFileSync('pnpm', ['db:migrate'], {
+    env: { ...process.env, DATABASE_URL: databaseUrl },
+    stdio: 'inherit',
+  });
+
+  const prisma = new PrismaService(
+    validateEnvironment({
+      NODE_ENV: 'test',
+      DATABASE_URL: databaseUrl,
+      SESSION_SECRET: 'disposable-playwright-session-secret',
+    }),
+  );
+  try {
+    const passwordHash = await hashPassword(password);
+    await prisma.user.createMany({
+      data: [
+        {
+          name: 'Workspace Admin',
+          email: 'admin@example.test',
+          role: 'ADMIN',
+          passwordHash,
+        },
+        ...['desktop', 'mobile'].flatMap((project) =>
+          Array.from({ length: 3 }, (_, retry) => ({
+            name: 'Nguyễn An',
+            email: `member-${project}-${retry}@example.test`,
+            passwordHash,
+          })),
+        ),
+      ],
+    });
+  } finally {
+    await prisma.$disconnect();
+  }
+
+  try {
+    execFileSync(
+      'pnpm',
+      [
+        '--filter',
+        '@calendo/web',
+        'exec',
+        'playwright',
+        'test',
+        ...process.argv.slice(2),
+      ],
+      {
+        env: {
+          ...process.env,
+          E2E_DATABASE_URL: databaseUrl,
+          E2E_INITIAL_PASSWORD: password,
+        },
+        stdio: 'inherit',
+      },
+    );
+  } catch (error) {
+    if (error && typeof error.status === 'number') {
+      process.exitCode = error.status;
+    } else {
+      throw error;
+    }
+  }
+} finally {
+  try {
+    await client.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+  } finally {
+    await client.end();
+  }
+}

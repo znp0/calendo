@@ -1,21 +1,6 @@
 import type { NextConfig } from 'next';
 
-const apiOrigin = new URL(
-  process.env.API_PROXY_ORIGIN ?? 'http://127.0.0.1:3001',
-);
-
-if (
-  !['http:', 'https:'].includes(apiOrigin.protocol) ||
-  apiOrigin.username ||
-  apiOrigin.password ||
-  apiOrigin.pathname !== '/' ||
-  apiOrigin.search ||
-  apiOrigin.hash
-) {
-  throw new Error(
-    'API_PROXY_ORIGIN must be an HTTP(S) origin without credentials, a path, query, or fragment.',
-  );
-}
+import { apiProxyOrigin } from './src/lib/api/origin';
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -32,7 +17,7 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
-      { source: '/api/:path*', destination: `${apiOrigin.origin}/api/:path*` },
+      { source: '/api/:path*', destination: `${apiProxyOrigin}/api/:path*` },
     ];
   },
 };

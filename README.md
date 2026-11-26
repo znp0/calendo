@@ -15,6 +15,8 @@ pnpm dev
 
 After schema changes, run `pnpm --filter @calendo/api db:generate`.
 
+After API contract changes, run `pnpm api:types`.
+
 The API exposes `/api/v1/health` and `/api/v1/health/ready`. Production sessions require HTTPS. Set `TRUST_PROXY=true` only when a single trusted HTTPS proxy is the sole route to the API.
 
 ## Create the first admin

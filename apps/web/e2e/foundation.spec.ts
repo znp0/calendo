@@ -5,10 +5,8 @@ test('loads the application and supports keyboard access without horizontal over
 }) => {
   await page.goto('/');
 
-  await expect(page).toHaveTitle('Calendo | Meeting room booking');
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
-    'A shared space for your next meeting.',
-  );
+  await expect(page).toHaveTitle('Sign in | Calendo');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sign in');
   await page.keyboard.press('Tab');
   await expect(
     page.getByRole('link', { name: 'Skip to content' }),
@@ -30,6 +28,7 @@ test('reaches the real API and documentation through the frontend origin', async
   page,
 }) => {
   await page.goto('/');
+  await expect(page).toHaveURL(/\/login$/u);
 
   const result = await page.evaluate(async () => {
     const response = await fetch('/api/v1/health');

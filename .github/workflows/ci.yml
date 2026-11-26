@@ -53,6 +53,8 @@ jobs:
         run: pnpm test:integration
       - name: Build production applications
         run: pnpm build
+      - name: Verify generated frontend API types
+        run: pnpm --filter @calendo/web api:types:check
       - name: Install Chromium
         run: pnpm --filter @calendo/web exec playwright install --with-deps chromium
       - name: Run desktop and mobile browser smoke tests

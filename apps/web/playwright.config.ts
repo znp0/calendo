@@ -1,5 +1,10 @@
 import { defineConfig, devices } from '@playwright/test';
 
+const databaseUrl = process.env.E2E_DATABASE_URL;
+if (!databaseUrl) {
+  throw new Error('Run pnpm test:e2e to prepare the isolated test database.');
+}
+
 export default defineConfig({
   testDir: './e2e',
   forbidOnly: Boolean(process.env.CI),
@@ -25,7 +30,7 @@ export default defineConfig({
         NODE_ENV: 'test',
         HOST: '127.0.0.1',
         PORT: '3001',
-        DATABASE_URL: 'postgresql://test:test@127.0.0.1:5433/calendo_test',
+        DATABASE_URL: databaseUrl,
         SESSION_SECRET: 'disposable-playwright-session-secret',
         TRUST_PROXY: 'false',
         SWAGGER_ENABLED: 'true',
