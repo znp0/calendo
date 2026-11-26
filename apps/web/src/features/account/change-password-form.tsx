@@ -9,18 +9,17 @@ import { FieldGroup } from '@/components/ui/field';
 import { updatePassword } from '@/features/account/account-api';
 import { AccountField } from '@/features/account/account-field';
 import { FormError, getFormError } from '@/features/account/form-error';
+import {
+  newPasswordSchema,
+  PASSWORD_HINT,
+} from '@/features/account/password-schema';
 import { useSession } from '@/features/account/session-provider';
 import { ApiError } from '@/lib/api/client';
 
-const passwordLength = { min: 15, max: 128 };
-const passwordHint = `Use ${passwordLength.min} to ${passwordLength.max} characters.`;
 const passwordSchema = z
   .object({
     currentPassword: z.string().min(1, 'Enter your current password.'),
-    newPassword: z.string().refine((value) => {
-      const length = Array.from(value).length;
-      return length >= passwordLength.min && length <= passwordLength.max;
-    }, passwordHint),
+    newPassword: newPasswordSchema,
     confirmation: z.string().min(1, 'Confirm your new password.'),
   })
   .refine(
@@ -110,7 +109,7 @@ export function ChangePasswordForm() {
           autoComplete="new-password"
           required
           readOnly={isSubmitting}
-          description={passwordHint}
+          description={PASSWORD_HINT}
           error={errors.newPassword?.message}
         />
         <AccountField

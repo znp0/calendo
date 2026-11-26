@@ -7,7 +7,10 @@ import type { ReactNode } from 'react';
 import { SessionLoading } from '@/components/shell/session-loading';
 import { fetchSessionUser } from '@/features/account/account-api';
 import type { SessionUser } from '@/features/account/account-api';
-import { createSessionClient } from '@/features/account/session-client';
+import {
+  createSessionClient,
+  SESSION_USER_QUERY_KEY,
+} from '@/features/account/session-client';
 import type { SessionEnd } from '@/features/account/session-client';
 
 interface SessionContextValue {
@@ -62,7 +65,7 @@ function ActiveSession({
   children: ReactNode;
 }) {
   const { data: user } = useQuery({
-    queryKey: ['session', 'user'],
+    queryKey: SESSION_USER_QUERY_KEY,
     queryFn: async ({ signal }) => {
       const current = await fetchSessionUser(signal);
       if (current.id !== initialUser.id || current.role !== initialUser.role) {

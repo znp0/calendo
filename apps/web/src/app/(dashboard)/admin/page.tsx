@@ -2,11 +2,9 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
-import {
-  AdminOverview,
-  AdminRequired,
-} from '@/features/account/admin-overview';
 import { getServerSession } from '@/features/account/server-session';
+import { AdminRequired } from '@/features/admin-users/admin-required';
+import { UserManagement } from '@/features/admin-users/user-management';
 
 export const metadata: Metadata = { title: 'Administration | Calendo' };
 
@@ -20,7 +18,7 @@ async function AdminContent() {
     return <AdminRequired />;
   }
 
-  return <AdminOverview />;
+  return <UserManagement />;
 }
 
 export default function AdminPage() {

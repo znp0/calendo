@@ -2,6 +2,8 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query';
 
 import { ApiError } from '@/lib/api/client';
 
+export const SESSION_USER_QUERY_KEY = ['session', 'user'] as const;
+
 export type SessionEnd =
   'signed-out' | 'expired' | 'password-changed' | 'account-changed';
 
