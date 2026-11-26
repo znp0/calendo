@@ -6,8 +6,8 @@ import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
+import { InputField } from '@/components/ui/input-field';
 import { signIn } from '@/features/account/account-api';
-import { AccountField } from '@/features/account/account-field';
 import { FormError, getFormError } from '@/features/account/form-error';
 import { ApiError } from '@/lib/api/client';
 
@@ -60,7 +60,7 @@ export function LoginForm() {
   return (
     <form method="post" noValidate onSubmit={submit} aria-busy={isSubmitting}>
       <FieldGroup>
-        <AccountField
+        <InputField
           {...register('email')}
           label="Work email"
           type="email"
@@ -70,7 +70,7 @@ export function LoginForm() {
           readOnly={isSubmitting}
           error={errors.email?.message}
         />
-        <AccountField
+        <InputField
           {...register('password')}
           label="Password"
           type="password"

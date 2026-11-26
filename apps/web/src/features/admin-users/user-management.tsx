@@ -9,12 +9,12 @@ import {
 } from '@tanstack/react-query';
 import { useRef, useState } from 'react';
 
+import { AdminRequired } from '@/components/shell/admin-required';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { FormError, getFormError } from '@/features/account/form-error';
 import { SESSION_USER_QUERY_KEY } from '@/features/account/session-client';
 import { useSession } from '@/features/account/session-provider';
-import { AdminRequired } from '@/features/admin-users/admin-required';
 import { fetchUsers } from '@/features/admin-users/admin-users-api';
 import type {
   UserAccount,
@@ -128,8 +128,7 @@ function UserDirectory() {
   const pageCount = data ? Math.ceil(data.total / data.pageSize) : 0;
 
   return (
-    <div className="grid gap-8">
-      <h1 className="page-title">Administration</h1>
+    <>
       <section
         aria-labelledby="user-accounts-title"
         className="grid min-w-0 gap-6"
@@ -256,6 +255,6 @@ function UserDirectory() {
       {action?.kind === 'status' && (
         <UserStatusDialog {...dialogProps} account={action.account} />
       )}
-    </div>
+    </>
   );
 }

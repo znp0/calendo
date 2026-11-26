@@ -11,18 +11,20 @@ import {
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
 
-interface AccountFieldProps extends ComponentProps<typeof Input> {
+interface InputFieldProps extends ComponentProps<typeof Input> {
   label: string;
   error?: string;
   description?: string;
+  hideLabel?: boolean;
 }
 
-export function AccountField({
+export function InputField({
   label,
   error,
   description,
+  hideLabel,
   ...input
-}: AccountFieldProps) {
+}: InputFieldProps) {
   const id = useId();
   const hint = description === error ? undefined : description;
   const descriptionId = hint ? `${id}-description` : undefined;
@@ -32,7 +34,9 @@ export function AccountField({
 
   return (
     <Field data-invalid={Boolean(error)}>
-      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+      <FieldLabel htmlFor={id} className={hideLabel ? 'sr-only' : undefined}>
+        {label}
+      </FieldLabel>
       <Input
         {...input}
         id={id}

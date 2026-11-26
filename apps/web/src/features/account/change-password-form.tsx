@@ -6,8 +6,8 @@ import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
 import { FieldGroup } from '@/components/ui/field';
+import { InputField } from '@/components/ui/input-field';
 import { updatePassword } from '@/features/account/account-api';
-import { AccountField } from '@/features/account/account-field';
 import { FormError, getFormError } from '@/features/account/form-error';
 import {
   newPasswordSchema,
@@ -93,7 +93,7 @@ export function ChangePasswordForm() {
   return (
     <form method="post" noValidate onSubmit={submit} aria-busy={isSubmitting}>
       <FieldGroup>
-        <AccountField
+        <InputField
           {...register('currentPassword')}
           label="Current password"
           type="password"
@@ -103,7 +103,7 @@ export function ChangePasswordForm() {
           readOnly={isSubmitting}
           error={errors.currentPassword?.message}
         />
-        <AccountField
+        <InputField
           {...register('newPassword')}
           label="New password"
           type="password"
@@ -114,7 +114,7 @@ export function ChangePasswordForm() {
           description={PASSWORD_HINT}
           error={errors.newPassword?.message}
         />
-        <AccountField
+        <InputField
           {...register('confirmation')}
           label="Confirm new password"
           type="password"

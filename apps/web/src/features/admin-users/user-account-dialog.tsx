@@ -18,11 +18,11 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field';
+import { InputField } from '@/components/ui/input-field';
 import {
   NativeSelect,
   NativeSelectOption,
 } from '@/components/ui/native-select';
-import { AccountField } from '@/features/account/account-field';
 import { FormError, getFormError } from '@/features/account/form-error';
 import {
   newPasswordSchema,
@@ -205,7 +205,7 @@ export function UserAccountDialog({
           className="flex flex-col gap-6"
         >
           <FieldGroup>
-            <AccountField
+            <InputField
               {...register('name')}
               label="Name"
               placeholder="e.g. Nguyễn An"
@@ -214,7 +214,7 @@ export function UserAccountDialog({
               readOnly={isSubmitting}
               error={errors.name?.message}
             />
-            <AccountField
+            <InputField
               {...register('email')}
               label="Work email"
               type="email"
@@ -247,7 +247,7 @@ export function UserAccountDialog({
               )}
             </Field>
             {!account && (
-              <AccountField
+              <InputField
                 {...register('password')}
                 label="Initial password"
                 type="password"

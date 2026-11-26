@@ -62,6 +62,13 @@ try {
         })),
       ],
     });
+    await prisma.room.createMany({
+      data: Array.from({ length: 21 }, (_, index) => ({
+        name: `Z Room ${String(index + 1).padStart(2, '0')}`,
+        location: 'Tầng 12',
+        capacity: 12,
+      })),
+    });
   } finally {
     await prisma.$disconnect();
   }

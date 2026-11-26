@@ -72,6 +72,14 @@ test('a member can sign in, change their password and sign out', async ({
     page.getByRole('heading', { name: 'User accounts' }),
   ).toHaveCount(0);
 
+  await page.goto('/admin/rooms');
+  await expect(
+    page.getByRole('heading', { name: 'Administrator access required' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Create room' })).toHaveCount(
+    0,
+  );
+
   if (isMobile) {
     await page.getByRole('button', { name: 'Open navigation' }).click();
   }
