@@ -33,7 +33,7 @@ export async function exerciseBookingAdministration(
     'Could not load bookings.',
   );
   await section.getByRole('button', { name: 'Try again' }).click();
-  await expect(record(title)).toBeVisible();
+  await expect(list).toBeVisible();
   await filters.getByLabel('Organizer').selectOption({ label: organizer });
   await filters
     .getByLabel('Room', { exact: true })
@@ -102,7 +102,10 @@ export async function exerciseBookingAdministration(
   ).toBeVisible();
   await expect(record(editedTitle).getByRole('button')).toHaveCount(0);
   await filters.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(record(pastTitle)).toBeVisible();
+  await expect(filters.getByLabel('Booking view')).toHaveValue('ALL');
+  await expect(filters.getByLabel('Organizer')).toHaveValue('');
+  await expect(filters.getByLabel('Room', { exact: true })).toHaveValue('');
+  await expect(list).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));

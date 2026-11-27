@@ -1,22 +1,21 @@
 import { expect, test } from '@playwright/test';
-import type { Page } from '@playwright/test';
 
+import {
+  expireSession,
+  initialPassword,
+  openMainNavigation,
+  signIn,
+  submitSignIn,
+  useSignedInSession,
+} from './support/account';
 import { exerciseBookingAdministration } from './support/booking-administration';
+import {
+  createReservation,
+  findRoom,
+  vietnamDate,
+  vietnamTime,
+} from './support/bookings';
 import { exerciseRoomDiscovery } from './support/room-discovery';
-
-const initialPassword = process.env.E2E_INITIAL_PASSWORD;
-if (!initialPassword) {
-  throw new Error('Run pnpm test:e2e to seed test accounts.');
-}
-
-async function signIn(page: Page, email: string, password: string) {
-  await page.getByLabel('Work email').fill(email);
-  await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
-  await expect(
-    page.getByRole('heading', { name: 'Dashboard', exact: true }),
-  ).toBeVisible();
-}
 
 test('a member can sign in, change their password and sign out', async ({
   page,
@@ -97,6 +96,15 @@ test('a member can sign in, change their password and sign out', async ({
     403,
   );
 
+  const nav = await openMainNavigation(page, isMobile);
+  await nav.getByRole('link', { name: 'My bookings' }).click();
+  await page.getByRole('tab', { name: 'Past' }).click();
+  const past = page.getByRole('article', {
+    name: `Họp đã qua ${testInfo.project.name}-${testInfo.retry}`,
+  });
+  await expect(past).toContainText('Phòng họp Nguyễn Huệ cũ');
+  await expect(past.getByRole('button')).toHaveCount(0);
+
   if (isMobile) {
     await page.getByRole('button', { name: 'Open navigation' }).click();
   }
@@ -106,13 +114,12 @@ test('a member can sign in, change their password and sign out', async ({
   await expect(page).toHaveURL(/\/login$/u);
 });
 
-test('an admin can manage organization bookings and is redirected when the session ends', async ({
+test('an admin can manage organization bookings and is redirected when the stored session expires', async ({
   page,
-  context,
   isMobile,
 }, testInfo) => {
-  await page.goto('/login');
-  await signIn(page, 'admin@example.test', initialPassword);
+  await useSignedInSession(page.request, 'admin@example.test');
+  await page.goto('/');
 
   if (isMobile) {
     await page.getByRole('button', { name: 'Open navigation' }).click();
@@ -138,7 +145,7 @@ test('an admin can manage organization bookings and is redirected when the sessi
       `${testInfo.project.name}-${testInfo.retry}`,
     ));
 
-  await context.clearCookies({ name: 'calendo.sid' });
+  await expireSession(page.request);
   await page.evaluate(() =>
     window.dispatchEvent(new Event('visibilitychange')),
   );
@@ -152,6 +159,7 @@ test('an admin can manage organization bookings and is redirected when the sessi
 });
 
 test('an admin can create, edit, deactivate, and reactivate a user account', async ({
+  browser,
   page,
 }, testInfo) => {
   const suffix = `${testInfo.project.name}-${testInfo.retry}`;
@@ -159,9 +167,9 @@ test('an admin can create, edit, deactivate, and reactivate a user account', asy
   const email = `managed-${suffix}@example.test`;
   const updatedName = `Nguyễn Khánh ${suffix}`;
   const updatedEmail = `updated-${suffix}@example.test`;
+  const managedPassword = 'disposable managed user password';
 
-  await page.goto('/admin');
-  await signIn(page, 'admin@example.test', initialPassword);
+  await useSignedInSession(page.request, 'admin@example.test');
   await page.goto('/admin');
   const create = page.getByRole('button', { name: 'Create account' });
   const editor = page.getByRole('dialog');
@@ -211,9 +219,7 @@ test('an admin can create, edit, deactivate, and reactivate a user account', asy
   await expect(editor.getByText('Enter a name.')).toBeVisible();
   await editor.getByLabel('Name').fill(name);
   await editor.getByLabel('Work email').fill('admin@example.test');
-  await editor
-    .getByLabel('Initial password')
-    .fill('disposable managed user password');
+  await editor.getByLabel('Initial password').fill(managedPassword);
   await editor.getByRole('button', { name: 'Create account' }).click();
   await expect(
     editor.getByText('Enter a different email address.'),
@@ -241,14 +247,67 @@ test('an admin can create, edit, deactivate, and reactivate a user account', asy
 
   await filters.getByLabel('Search by name or email').fill(updatedEmail);
   await filters.getByRole('button', { name: 'Apply filters' }).click();
-  await page.getByRole('button', { name: `Deactivate ${updatedName}` }).click();
-  await expect(confirmation).toContainText(
-    'existing bookings will be preserved',
-  );
-  await confirmation
-    .getByRole('button', { name: 'Deactivate account' })
-    .click();
-  await expect(page.getByText('Account deactivated.')).toBeVisible();
+  await test.step('deactivation revokes a live member session and preserves their booking', async () => {
+    const memberContext = await browser.newContext({
+      baseURL: new URL(page.url()).origin,
+    });
+    try {
+      const memberPage = await memberContext.newPage();
+      await memberPage.goto('/login');
+      await signIn(memberPage, updatedEmail, managedPassword);
+      await expect(
+        memberPage.getByText(`Welcome, ${updatedName}.`),
+      ).toBeVisible();
+      const room = await findRoom(memberPage.request, 'Z Room 05');
+      const day = vietnamDate(
+        42 + (testInfo.project.name === 'mobile' ? 3 : 0) + testInfo.retry,
+      );
+      const booking = await createReservation(memberPage.request, {
+        title: `Retained reservation ${suffix}`,
+        roomId: room.id,
+        startsAt: vietnamTime(day, '10:00'),
+        endsAt: vietnamTime(day, '10:30'),
+      });
+      await memberPage.goto('/bookings');
+      await expect(
+        memberPage.getByRole('article', { name: booking.title }),
+      ).toBeVisible();
+
+      await page
+        .getByRole('button', { name: `Deactivate ${updatedName}` })
+        .click();
+      await expect(confirmation).toContainText(
+        'existing bookings will be preserved',
+      );
+      await confirmation
+        .getByRole('button', { name: 'Deactivate account' })
+        .click();
+      await expect(page.getByText('Account deactivated.')).toBeVisible();
+
+      expect((await memberPage.request.get('/api/v1/bookings')).status()).toBe(
+        401,
+      );
+      await memberPage.evaluate(() =>
+        window.dispatchEvent(new Event('visibilitychange')),
+      );
+      await expect(memberPage).toHaveURL(/\/login\?notice=expired$/u);
+      await expect(
+        memberPage.getByRole('article', { name: booking.title }),
+      ).toHaveCount(0);
+      await submitSignIn(memberPage, updatedEmail, managedPassword);
+      await expect(
+        memberPage.getByRole('main').getByRole('alert'),
+      ).toContainText('Invalid email or password.');
+
+      const retained = await page.request.get('/api/v1/bookings', {
+        params: { scope: 'ALL', organizerId: booking.organizerId },
+      });
+      await expect(retained).toBeOK();
+      expect(await retained.json()).toMatchObject({ items: [booking] });
+    } finally {
+      await memberContext.close();
+    }
+  });
   await expect(page.getByText('No accounts match your filters.')).toBeVisible();
 
   await filters.getByLabel('Status', { exact: true }).selectOption('INACTIVE');

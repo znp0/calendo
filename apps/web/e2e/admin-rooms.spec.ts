@@ -1,9 +1,12 @@
 import { expect, test } from '@playwright/test';
 
-const initialPassword = process.env.E2E_INITIAL_PASSWORD;
-if (!initialPassword) {
-  throw new Error('Run pnpm test:e2e to seed test accounts.');
-}
+import { csrfHeaders, useSignedInSession } from './support/account';
+import {
+  createReservation,
+  findRoom,
+  vietnamDate,
+  vietnamTime,
+} from './support/bookings';
 
 test('an admin can manage room details, amenities and activation', async ({
   page,
@@ -13,10 +16,8 @@ test('an admin can manage room details, amenities and activation', async ({
   const name = `Phòng họp Nguyễn Huệ ${suffix}`;
   const updatedName = `Phòng họp Bến Thành ${suffix}`;
 
-  await page.goto('/login');
-  await page.getByLabel('Work email').fill('admin@example.test');
-  await page.getByLabel('Password', { exact: true }).fill(initialPassword);
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await useSignedInSession(page.request, 'admin@example.test');
+  await page.goto('/');
   await page
     .getByRole('main')
     .getByRole('link', { name: /Administration/u })
@@ -95,6 +96,15 @@ test('an admin can manage room details, amenities and activation', async ({
   await expect(page.getByText('No rooms match your filters.')).toBeVisible();
   await expect(create).toBeFocused();
 
+  const room = await findRoom(page.request, updatedName);
+  const day = vietnamDate(21);
+  const booking = await createReservation(page.request, {
+    title: `Room history ${suffix}`,
+    roomId: room.id,
+    startsAt: vietnamTime(day, '10:00'),
+    endsAt: vietnamTime(day, '10:30'),
+  });
+
   await filters.getByLabel('Search by room name').fill(updatedName);
   await filters.getByLabel('Status').selectOption('ACTIVE');
   await filters.getByRole('button', { name: 'Apply filters' }).click();
@@ -113,6 +123,23 @@ test('an admin can manage room details, amenities and activation', async ({
   await expect(page.getByText('Room deactivated.')).toBeVisible();
   await expect(page.getByText('No rooms match your filters.')).toBeVisible();
   await expect(create).toBeFocused();
+
+  const retained = await page.request.get('/api/v1/bookings', {
+    params: { scope: 'ALL', roomId: room.id },
+  });
+  await expect(retained).toBeOK();
+  expect(await retained.json()).toMatchObject({ items: [booking] });
+  const rejected = await page.request.post('/api/v1/bookings', {
+    headers: await csrfHeaders(page.request),
+    data: {
+      title: 'New reservation for an inactive room',
+      roomId: room.id,
+      startsAt: vietnamTime(day, '10:30'),
+      endsAt: vietnamTime(day, '11:00'),
+    },
+  });
+  expect(rejected.status()).toBe(409);
+  expect(await rejected.json()).toMatchObject({ code: 'ROOM_INACTIVE' });
 
   await page.reload();
   await filters.getByLabel('Search by room name').fill(updatedName);

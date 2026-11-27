@@ -58,6 +58,16 @@ try {
             passwordHash,
           })),
         ),
+        {
+          name: 'Trần Bình',
+          email: 'booking-member@example.test',
+          passwordHash,
+        },
+        {
+          name: 'Lê Hà',
+          email: 'booking-colleague@example.test',
+          passwordHash,
+        },
         ...Array.from({ length: 15 }, (_, index) => ({
           name: `Z Pagination ${String(index + 1).padStart(2, '0')}`,
           email: `page-fixture-${index + 1}@example.test`,

@@ -5,6 +5,11 @@ if (!databaseUrl) {
   throw new Error('Run pnpm test:e2e to prepare the isolated test database.');
 }
 
+const webPort = process.env.E2E_WEB_PORT ?? '3000';
+const apiPort = process.env.E2E_API_PORT ?? '3001';
+const webOrigin = `http://127.0.0.1:${webPort}`;
+const apiOrigin = `http://127.0.0.1:${apiPort}`;
+
 export default defineConfig({
   testDir: './e2e',
   forbidOnly: Boolean(process.env.CI),
@@ -12,7 +17,7 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: {
-    baseURL: 'http://127.0.0.1:3000',
+    baseURL: webOrigin,
     trace: 'retain-on-failure',
     timezoneId: 'America/New_York',
   },
@@ -24,12 +29,12 @@ export default defineConfig({
     {
       command: 'pnpm --filter @calendo/api start',
       cwd: '../..',
-      url: 'http://127.0.0.1:3001/api/v1/health',
+      url: `${apiOrigin}/api/v1/health`,
       reuseExistingServer: false,
       env: {
         NODE_ENV: 'test',
         HOST: '127.0.0.1',
-        PORT: '3001',
+        PORT: apiPort,
         DATABASE_URL: databaseUrl,
         SESSION_SECRET: 'disposable-playwright-session-secret',
         TRUST_PROXY: 'false',
@@ -37,10 +42,14 @@ export default defineConfig({
       },
     },
     {
-      command: 'pnpm start',
-      url: 'http://127.0.0.1:3000',
+      command: 'pnpm exec next start --hostname 127.0.0.1',
+      url: webOrigin,
       reuseExistingServer: false,
-      env: { NODE_ENV: 'production' },
+      env: {
+        NODE_ENV: 'production',
+        PORT: webPort,
+        API_PROXY_ORIGIN: apiOrigin,
+      },
     },
   ],
 });
