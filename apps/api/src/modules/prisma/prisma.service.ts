@@ -4,13 +4,15 @@ import { PrismaPg } from '@prisma/adapter-pg';
 
 import { environmentConfig } from '@/config/environment';
 import type { Environment } from '@/config/environment';
-import { PrismaClient } from '@/generated/prisma/client';
+import { Prisma, PrismaClient } from '@/generated/prisma/client';
 
 @Injectable()
 export class PrismaService
   extends PrismaClient
   implements OnModuleInit, OnModuleDestroy
 {
+  private readonly schema: string;
+
   constructor(@Inject(environmentConfig.KEY) { databaseUrl }: Environment) {
     const url = new URL(databaseUrl);
     const schema = url.searchParams.get('schema') ?? undefined;
@@ -25,6 +27,14 @@ export class PrismaService
     );
 
     super({ adapter });
+    this.schema = schema ?? 'public';
+  }
+
+  sqlTable(name: string): Prisma.Sql {
+    // Raw queries must qualify table names because the adapter schema only applies to model queries.
+    const schema = this.schema.replaceAll('"', '""');
+    const table = name.replaceAll('"', '""');
+    return Prisma.raw(`"${schema}"."${table}"`);
   }
 
   async onModuleInit(): Promise<void> {

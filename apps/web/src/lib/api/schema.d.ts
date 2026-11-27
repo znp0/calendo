@@ -86,6 +86,23 @@ export interface paths {
     patch: operations['AuthController_changePassword'];
     trace?: never;
   };
+  '/api/v1/bookings': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /** Reserve a room as the signed-in user */
+    post: operations['BookingsController_create'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/health': {
     parameters: {
       query?: never;
@@ -227,11 +244,46 @@ export interface components {
       name: string;
       role: components['schemas']['UserRole'];
     };
+    BookingDto: {
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      /** Format: uuid */
+      id: string;
+      /** Format: uuid */
+      organizerId: string;
+      /** Format: uuid */
+      roomId: string;
+      /** Format: date-time */
+      startsAt: string;
+      status: components['schemas']['BookingStatus'];
+      title: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    /** @enum {string} */
+    BookingStatus: 'CONFIRMED' | 'CANCELLED';
     ChangePasswordDto: {
       /** Format: password */
       currentPassword: string;
       /** Format: password */
       newPassword: string;
+    };
+    CreateBookingDto: {
+      /**
+       * Format: date-time
+       * @description End time later than the start time, with an explicit UTC offset or Z.
+       */
+      endsAt: string;
+      /** Format: uuid */
+      roomId: string;
+      /**
+       * Format: date-time
+       * @description Future start time with an explicit UTC offset or Z.
+       */
+      startsAt: string;
+      title: string;
     };
     CreateRoomDto: {
       /** @description Amenity labels. An empty array clears all amenities on update. */
@@ -543,6 +595,71 @@ export interface operations {
         };
       };
       403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+    };
+  };
+  BookingsController_create: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['CreateBookingDto'];
+      };
+    };
+    responses: {
+      201: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BookingDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      /** @description Room not found. */
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      /** @description The room is inactive (ROOM_INACTIVE) or already reserved for part of the requested time (BOOKING_CONFLICT). */
+      409: {
         headers: {
           [name: string]: unknown;
         };
