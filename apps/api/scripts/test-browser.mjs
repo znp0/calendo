@@ -22,6 +22,8 @@ const database = new URL(connectionString);
 database.searchParams.set('schema', schema);
 const databaseUrl = database.toString();
 const password = 'disposable browser test password';
+const roomFixtureName = (index) =>
+  `Z Room ${String(index + 1).padStart(2, '0')}`;
 const client = new Client({ connectionString, connectionTimeoutMillis: 5000 });
 await client.connect();
 
@@ -40,7 +42,8 @@ try {
   );
   try {
     const passwordHash = await hashPassword(password);
-    await prisma.user.createMany({
+    const users = await prisma.user.createManyAndReturn({
+      select: { id: true, email: true },
       data: [
         {
           name: 'Workspace Admin',
@@ -67,10 +70,11 @@ try {
       capacity: 8,
       amenities: ['Whiteboard', 'Camera, microphone'],
     };
-    await prisma.room.createMany({
+    const rooms = await prisma.room.createManyAndReturn({
+      select: { id: true, name: true, status: true },
       data: [
         ...Array.from({ length: 21 }, (_, index) => ({
-          name: `Z Room ${String(index + 1).padStart(2, '0')}`,
+          name: roomFixtureName(index),
           location: 'Tầng 12',
           capacity: 12,
         })),
@@ -93,6 +97,38 @@ try {
           status: 'INACTIVE',
         },
       ],
+    });
+    const sourceRoom = rooms.find(({ name }) => name === roomFixtureName(0));
+    const inactiveRoom = rooms.find(({ status }) => status === 'INACTIVE');
+    const organizers = users.filter(({ email }) => email.startsWith('member-'));
+    const now = new Date();
+
+    await prisma.booking.createMany({
+      data: organizers.flatMap(({ id, email }, index) => {
+        const suffix = email.slice('member-'.length, email.indexOf('@'));
+        const startsAt = new Date(now);
+        startsAt.setUTCDate(now.getUTCDate() + 7 + index);
+        startsAt.setUTCHours(16, 30, 0, 0);
+        const past = new Date(now);
+        past.setUTCDate(now.getUTCDate() - 7 - index);
+
+        return [
+          {
+            title: `Họp dự án ${suffix}`,
+            organizerId: id,
+            roomId: sourceRoom.id,
+            startsAt,
+            endsAt: new Date(startsAt.getTime() + 45 * 60_000),
+          },
+          {
+            title: `Họp đã qua ${suffix}`,
+            organizerId: id,
+            roomId: inactiveRoom.id,
+            startsAt: past,
+            endsAt: new Date(past.getTime() + 45 * 60_000),
+          },
+        ];
+      }),
     });
   } finally {
     await prisma.$disconnect();

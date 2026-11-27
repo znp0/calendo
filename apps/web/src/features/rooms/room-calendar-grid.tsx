@@ -1,5 +1,3 @@
-'use client';
-
 import FullCalendar from '@fullcalendar/react';
 import type { EventInput } from '@fullcalendar/react';
 import interactionPlugin from '@fullcalendar/react/interaction';

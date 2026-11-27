@@ -15,7 +15,10 @@ import { Empty, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { FormError, getFormError } from '@/features/account/form-error';
 import { SESSION_USER_QUERY_KEY } from '@/features/account/session-client';
 import { useSession } from '@/features/account/session-provider';
-import { fetchUsers } from '@/features/admin-users/admin-users-api';
+import {
+  fetchUsers,
+  USER_LIST_QUERY_KEY,
+} from '@/features/admin-users/admin-users-api';
 import type {
   UserAccount,
   UserFilters,
@@ -29,7 +32,6 @@ import {
 import type { UserRecordAction } from '@/features/admin-users/user-records';
 import { UserStatusDialog } from '@/features/admin-users/user-status-dialog';
 
-const USER_LIST_QUERY_KEY = ['admin', 'users'] as const;
 const PAGE_SIZE = 20;
 const numberFormat = new Intl.NumberFormat('en');
 

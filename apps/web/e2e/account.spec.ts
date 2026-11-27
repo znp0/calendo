@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { exerciseBookingAdministration } from './support/booking-administration';
 import { exerciseRoomDiscovery } from './support/room-discovery';
 
 const initialPassword = process.env.E2E_INITIAL_PASSWORD;
@@ -85,6 +86,17 @@ test('a member can sign in, change their password and sign out', async ({
     0,
   );
 
+  await page.goto('/admin/bookings');
+  await expect(
+    page.getByRole('heading', { name: 'Administrator access required' }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('search', { name: 'Filter bookings' }),
+  ).toHaveCount(0);
+  expect((await page.request.get('/api/v1/bookings?scope=ALL')).status()).toBe(
+    403,
+  );
+
   if (isMobile) {
     await page.getByRole('button', { name: 'Open navigation' }).click();
   }
@@ -94,11 +106,11 @@ test('a member can sign in, change their password and sign out', async ({
   await expect(page).toHaveURL(/\/login$/u);
 });
 
-test('an admin can open the administration screen and is redirected when the session ends', async ({
+test('an admin can manage organization bookings and is redirected when the session ends', async ({
   page,
   context,
   isMobile,
-}) => {
+}, testInfo) => {
   await page.goto('/login');
   await signIn(page, 'admin@example.test', initialPassword);
 
@@ -119,6 +131,13 @@ test('an admin can open the administration screen and is redirected when the ses
     page.getByRole('button', { name: 'Edit Workspace Admin' }),
   ).toBeVisible();
 
+  await test.step('filter, edit, and cancel a member booking', () =>
+    exerciseBookingAdministration(
+      page,
+      isMobile,
+      `${testInfo.project.name}-${testInfo.retry}`,
+    ));
+
   await context.clearCookies({ name: 'calendo.sid' });
   await page.evaluate(() =>
     window.dispatchEvent(new Event('visibilitychange')),
@@ -127,9 +146,9 @@ test('an admin can open the administration screen and is redirected when the ses
   await expect(page.getByRole('status')).toContainText(
     'Your session expired. Sign in to continue.',
   );
-  await expect(
-    page.getByRole('heading', { name: 'User accounts' }),
-  ).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: 'All bookings' })).toHaveCount(
+    0,
+  );
 });
 
 test('an admin can create, edit, deactivate, and reactivate a user account', async ({

@@ -78,6 +78,12 @@ export async function exerciseRoomDiscovery(page: Page, isMobile: boolean) {
   await expect(
     profile.getByText('Camera, microphone', { exact: true }),
   ).toBeVisible();
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Show time grid' }).click();
+  }
+  await expect(
+    page.getByRole('region', { name: 'Calendar time grid' }),
+  ).toBeVisible();
   await page.reload();
   await page.getByRole('link', { name: 'Back to rooms' }).click();
   await expect(page).toHaveURL(filteredUrl);

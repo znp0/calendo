@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils';
 const links = [
   { href: '/admin', label: 'Users' },
   { href: '/admin/rooms', label: 'Room management' },
+  { href: '/admin/bookings', label: 'All bookings' },
 ] as const;
 
 export function AdminNavigation() {

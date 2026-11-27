@@ -45,6 +45,7 @@ import type {
 } from '@/features/bookings/bookings-api';
 import { fetchRooms, ROOMS_QUERY_KEY } from '@/features/rooms/rooms-api';
 import { ApiError } from '@/lib/api/client';
+import { fetchAllPages } from '@/lib/api/fetch-all-pages';
 import {
   scheduleInputValue,
   scheduleStartsInFuture,
@@ -61,18 +62,6 @@ export interface BookingDialogProps {
 
 const ROOM_OPTIONS_KEY = [...ROOMS_QUERY_KEY, 'booking-options'] as const;
 
-async function fetchRoomOptions(signal: AbortSignal) {
-  const query = { status: 'ACTIVE', pageSize: 100 } as const;
-  const first = await fetchRooms({ ...query, page: 1 }, signal);
-  const items = [...first.items];
-
-  for (let page = 2; (page - 1) * first.pageSize < first.total; page += 1) {
-    const next = await fetchRooms({ ...query, page }, signal);
-    items.push(...next.items);
-  }
-  return Array.from(new Map(items.map((room) => [room.id, room])).values());
-}
-
 type EditDraft = BookingDraft & { roomId: string };
 
 export function BookingEditor({
@@ -88,7 +77,10 @@ export function BookingEditor({
   const queryClient = useQueryClient();
   const rooms = useQuery({
     queryKey: ROOM_OPTIONS_KEY,
-    queryFn: ({ signal }) => fetchRoomOptions(signal),
+    queryFn: ({ signal }) =>
+      fetchAllPages((page, pageSize) =>
+        fetchRooms({ status: 'ACTIVE', page, pageSize }, signal),
+      ),
   });
   const inactiveCurrentRoom =
     rooms.isSuccess && !rooms.data.some(({ id }) => id === booking.roomId);
@@ -209,7 +201,8 @@ export function BookingEditor({
         <DialogHeader>
           <DialogTitle>Edit booking</DialogTitle>
           <DialogDescription className="wrap-anywhere">
-            {booking.title}
+            <span className="block">{booking.title}</span>
+            <span className="block">Organizer: {booking.organizer.name}</span>
           </DialogDescription>
         </DialogHeader>
         <form

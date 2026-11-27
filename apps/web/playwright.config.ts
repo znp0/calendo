@@ -40,6 +40,7 @@ export default defineConfig({
       command: 'pnpm start',
       url: 'http://127.0.0.1:3000',
       reuseExistingServer: false,
+      env: { NODE_ENV: 'production' },
     },
   ],
 });

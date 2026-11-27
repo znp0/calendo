@@ -11,6 +11,12 @@ export type UpdateBooking = components['schemas']['UpdateBookingDto'];
 type BookingListQuery = NonNullable<
   operations['BookingsController_list']['parameters']['query']
 >;
+export type BookingFilters = Pick<
+  BookingListQuery,
+  'roomId' | 'organizerId'
+> & {
+  view: NonNullable<BookingListQuery['view']>;
+};
 
 export async function fetchBookings(
   query: BookingListQuery,

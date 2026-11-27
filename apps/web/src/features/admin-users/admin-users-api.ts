@@ -4,6 +4,8 @@ import type { components, operations } from '@/lib/api/schema';
 
 const api = createApiClient();
 
+export const USER_LIST_QUERY_KEY = ['admin', 'users'] as const;
+
 type UserListQuery = NonNullable<
   operations['UsersController_list']['parameters']['query']
 >;

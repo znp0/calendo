@@ -69,8 +69,11 @@ export function BookingCancellationDialog({
             <span className="block tabular-nums">
               {formatScheduleRange(booking)} (UTC+7)
             </span>
+            <span className="block wrap-anywhere">
+              {booking.room.name} · {booking.organizer.name}
+            </span>
             <span className="mt-2 block">
-              This releases the room and keeps the reservation in your cancelled
+              This releases the room and keeps the reservation in the booking
               history.
             </span>
           </AlertDialogDescription>
