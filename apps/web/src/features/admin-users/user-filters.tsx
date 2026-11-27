@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 import { useId } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,7 @@ export function UserFilterForm({
   const id = useId();
   const isFiltered = Boolean(filters.search || filters.role || filters.status);
 
-  function apply(event: FormEvent<HTMLFormElement>) {
+  function apply(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const search = String(data.get('search') ?? '').trim();

@@ -8,7 +8,7 @@ import {
   useQueryClient,
 } from '@tanstack/react-query';
 import { useId, useRef, useState } from 'react';
-import type { FormEvent } from 'react';
+import type { SubmitEvent } from 'react';
 
 import { AdminRequired } from '@/components/shell/admin-required';
 import { Button } from '@/components/ui/button';
@@ -98,7 +98,7 @@ function RoomDirectory() {
     setFeedback('');
   }
 
-  function submitFilters(event: FormEvent<HTMLFormElement>) {
+  function submitFilters(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const name = String(form.get('name') ?? '').trim();

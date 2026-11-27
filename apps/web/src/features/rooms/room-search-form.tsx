@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useId } from 'react';
 import { useForm } from 'react-hook-form';
+import { z } from 'zod';
 
 import { Button, buttonVariants } from '@/components/ui/button';
 import {
@@ -65,7 +66,7 @@ export function RoomSearchForm({
     const result = parseRoomSearch({ ...draft, amenities });
 
     if (!result.success) {
-      const fieldErrors = result.error.flatten().fieldErrors;
+      const { fieldErrors } = z.flattenError(result.error);
       let shouldFocus = true;
       for (const field of fields) {
         const message = fieldErrors[field]?.[0];

@@ -28,7 +28,10 @@ export function scheduleStartsInFuture(timestamp: string) {
   return Date.parse(timestamp) > Date.now();
 }
 
-export function scheduleInputValue(timestamp?: string) {
+export function scheduleInputValue(
+  timestamp?: string,
+  precision: 'minute' | 'millisecond' = 'minute',
+) {
   if (!timestamp) {
     return '';
   }
@@ -36,55 +39,67 @@ export function scheduleInputValue(timestamp?: string) {
   return Temporal.Instant.from(timestamp)
     .toZonedDateTimeISO(SCHEDULE_TIME_ZONE)
     .toPlainDateTime()
-    .toString({ smallestUnit: 'minute' });
+    .toString({ smallestUnit: precision });
 }
 
-const scheduleInput = z.string().transform((value, context) => {
-  if (!value) {
-    return undefined;
-  }
-
-  try {
-    if (/^(?!0000)\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/u.test(value)) {
-      return Temporal.PlainDateTime.from(value)
-        .toZonedDateTime(SCHEDULE_TIME_ZONE)
-        .toInstant()
-        .toString({ smallestUnit: 'millisecond' });
+function scheduleRange(pattern: RegExp) {
+  const scheduleInput = z.string().transform((value, context) => {
+    if (!value) {
+      return undefined;
     }
-  } catch (error) {
-    if (!(error instanceof RangeError)) {
-      throw error;
-    }
-  }
 
-  context.addIssue({ code: 'custom', message: 'Enter a valid date and time.' });
-  return z.NEVER;
-});
-
-export const optionalScheduleRange = z
-  .object({ startsAt: scheduleInput, endsAt: scheduleInput })
-  .superRefine(({ startsAt, endsAt }, context) => {
-    if (startsAt && !endsAt) {
-      context.addIssue({
-        code: 'custom',
-        path: ['endsAt'],
-        message: 'Enter an end date and time.',
-      });
-    } else if (endsAt && !startsAt) {
-      context.addIssue({
-        code: 'custom',
-        path: ['startsAt'],
-        message: 'Enter a start date and time.',
-      });
-    } else if (
-      startsAt &&
-      endsAt &&
-      Date.parse(endsAt) <= Date.parse(startsAt)
-    ) {
-      context.addIssue({
-        code: 'custom',
-        path: ['endsAt'],
-        message: 'The end time must be after the start time.',
-      });
+    try {
+      if (pattern.test(value)) {
+        return Temporal.PlainDateTime.from(value)
+          .toZonedDateTime(SCHEDULE_TIME_ZONE)
+          .toInstant()
+          .toString({ smallestUnit: 'millisecond' });
+      }
+    } catch (error) {
+      if (!(error instanceof RangeError)) {
+        throw error;
+      }
     }
+
+    context.addIssue({
+      code: 'custom',
+      message: 'Enter a valid date and time.',
+    });
+    return z.NEVER;
   });
+
+  return z
+    .object({ startsAt: scheduleInput, endsAt: scheduleInput })
+    .superRefine(({ startsAt, endsAt }, context) => {
+      if (startsAt && !endsAt) {
+        context.addIssue({
+          code: 'custom',
+          path: ['endsAt'],
+          message: 'Enter an end date and time.',
+        });
+      } else if (endsAt && !startsAt) {
+        context.addIssue({
+          code: 'custom',
+          path: ['startsAt'],
+          message: 'Enter a start date and time.',
+        });
+      } else if (
+        startsAt &&
+        endsAt &&
+        Date.parse(endsAt) <= Date.parse(startsAt)
+      ) {
+        context.addIssue({
+          code: 'custom',
+          path: ['endsAt'],
+          message: 'The end time must be after the start time.',
+        });
+      }
+    });
+}
+
+export const optionalScheduleRange = scheduleRange(
+  /^(?!0000)\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/u,
+);
+export const preciseScheduleRange = scheduleRange(
+  /^(?!0000)\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?)?$/u,
+);

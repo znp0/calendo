@@ -24,6 +24,7 @@ const dashboardLinks = [
   { href: '/', label: 'Dashboard' },
   { href: '/rooms', label: 'Rooms' },
   { href: '/calendar', label: 'Calendar' },
+  { href: '/bookings', label: 'My bookings' },
   { href: '/account', label: 'Account' },
 ] as const;
 const adminLink = { href: '/admin', label: 'Administration' } as const;
@@ -79,20 +80,18 @@ export function DashboardHeader() {
 
   return (
     <header className="border-b border-border bg-background">
-      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 min-[744px]:grid min-[744px]:min-h-20 min-[744px]:grid-cols-[1fr_auto_1fr]">
+      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 min-[960px]:grid min-[960px]:min-h-20 min-[960px]:grid-cols-[1fr_auto_1fr]">
         <div className="justify-self-start">
           <Brand />
         </div>
-        <div className="hidden self-stretch min-[744px]:block">
+        <div className="hidden self-stretch min-[960px]:block">
           <Navigation />
         </div>
-        <div className="hidden min-w-0 items-center justify-end gap-4 min-[744px]:flex">
-          <span className="hidden truncate text-sm font-medium min-[960px]:block">
-            {user.name}
-          </span>
+        <div className="hidden min-w-0 items-center justify-end gap-4 min-[960px]:flex">
+          <span className="truncate text-sm font-medium">{user.name}</span>
           <SignOutButton />
         </div>
-        <div className="min-[744px]:hidden">
+        <div className="min-[960px]:hidden">
           <Sheet open={navigationOpen} onOpenChange={setNavigationOpen}>
             <SheetTrigger
               aria-label="Open navigation"

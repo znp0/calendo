@@ -27,7 +27,7 @@ describe('private query data', () => {
 
     const unauthorized = new ApiError(401);
     await expect(
-      queryClient.fetchQuery({
+      queryClient.query({
         queryKey: ['session', 'user'],
         queryFn: () => Promise.reject(unauthorized),
       }),
