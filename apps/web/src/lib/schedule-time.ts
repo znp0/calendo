@@ -24,6 +24,10 @@ export function scheduleDate(timestamp: string) {
     .toPlainDate();
 }
 
+export function scheduleStartsInFuture(timestamp: string) {
+  return Date.parse(timestamp) > Date.now();
+}
+
 export function scheduleInputValue(timestamp?: string) {
   if (!timestamp) {
     return '';

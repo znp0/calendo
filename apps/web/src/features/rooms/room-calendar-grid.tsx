@@ -96,7 +96,10 @@ export function RoomCalendarGrid({
             };
             return (
               start.getTime() > Date.now() &&
-              !bookings.some((booking) => scheduleRangesOverlap(booking, range))
+              (showRoom ||
+                !bookings.some((booking) =>
+                  scheduleRangesOverlap(booking, range),
+                ))
             );
           }}
           select={({ start, end, view }) => {

@@ -1,6 +1,9 @@
 import type { Temporal } from 'temporal-polyfill';
 
-import { SCHEDULE_TIME_ZONE } from '@/lib/schedule-time';
+import {
+  SCHEDULE_TIME_ZONE,
+  scheduleStartsInFuture,
+} from '@/lib/schedule-time';
 import type { ScheduleRange } from '@/lib/schedule-time';
 
 export type CalendarView = 'day' | 'week';
@@ -54,7 +57,7 @@ export function scheduleRangesOverlap(
 }
 
 export function roomSlotTimeError({ startsAt, endsAt }: ScheduleRange) {
-  if (Date.parse(startsAt) <= Date.now()) {
+  if (!scheduleStartsInFuture(startsAt)) {
     return {
       field: 'startsAt',
       message: 'Enter a start time in the future.',

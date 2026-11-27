@@ -5,6 +5,14 @@ import type { components, operations } from '@/lib/api/schema';
 const api = createApiClient();
 
 export const ROOMS_QUERY_KEY = ['rooms'] as const;
+export const ROOM_CALENDARS_QUERY_KEY = [
+  ...ROOMS_QUERY_KEY,
+  'calendar',
+] as const;
+export const ROOM_DISCOVERY_QUERY_KEY = [
+  ...ROOMS_QUERY_KEY,
+  'discovery',
+] as const;
 
 type RoomListQuery = NonNullable<
   operations['RoomsController_list']['parameters']['query']

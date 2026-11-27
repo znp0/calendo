@@ -5,11 +5,12 @@ import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import { HugeiconsIcon } from '@hugeicons/react';
 import { queryOptions, skipToken, useQuery } from '@tanstack/react-query';
 import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { useId, useRef, useState } from 'react';
 import { Temporal } from 'temporal-polyfill';
 
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { Button, buttonVariants } from '@/components/ui/button';
 import {
   Card,
   CardContent,
@@ -31,6 +32,7 @@ import {
 } from '@/components/ui/native-select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FormError, getFormError } from '@/features/account/form-error';
+import { RoomBookingForm } from '@/features/bookings/room-booking-form';
 import {
   roomCalendarLabel,
   roomCalendarRange,
@@ -38,8 +40,11 @@ import {
   scheduleRangesOverlap,
 } from '@/features/rooms/room-calendar-range';
 import type { CalendarView } from '@/features/rooms/room-calendar-range';
-import { RoomTimeSelection } from '@/features/rooms/room-time-selection';
-import { fetchCalendar, ROOMS_QUERY_KEY } from '@/features/rooms/rooms-api';
+import { roomSearchHref } from '@/features/rooms/room-search-params';
+import {
+  fetchCalendar,
+  ROOM_CALENDARS_QUERY_KEY,
+} from '@/features/rooms/rooms-api';
 import type { CalendarBooking, Room } from '@/features/rooms/rooms-api';
 import {
   formatScheduleRange,
@@ -73,7 +78,7 @@ function calendarQuery(
   range: ScheduleRange | null,
 ) {
   return queryOptions({
-    queryKey: [...ROOMS_QUERY_KEY, 'calendar', roomId, range],
+    queryKey: [...ROOM_CALENDARS_QUERY_KEY, roomId, range],
     queryFn: range
       ? ({ signal }) => fetchCalendar(range, signal, roomId)
       : skipToken,
@@ -127,24 +132,35 @@ export function BookingCalendar({
             : scrollTo.startsAt,
         ).slice(11)
       : undefined;
+  const roomsHref =
+    !room && suggested
+      ? roomSearchHref(
+          '/rooms',
+          { name: '', location: '', amenities: [], ...suggested },
+          1,
+        )
+      : '/rooms';
 
-  function selectTime(range: ScheduleRange) {
+  function showDate(timestamp: string) {
+    const startsAt = Date.parse(timestamp);
     if (
-      selection &&
-      selection.startsAt === range.startsAt &&
+      startsAt < Date.parse(visibleRange.startsAt) ||
+      startsAt >= Date.parse(visibleRange.endsAt)
+    ) {
+      setDate(scheduleDate(timestamp));
+    }
+  }
+
+  function checkTime(range: ScheduleRange) {
+    if (
+      selection?.startsAt === range.startsAt &&
       selection.endsAt === range.endsAt
     ) {
       void slot.refetch();
       return;
     }
     setSelection(range);
-    const startsAt = Date.parse(range.startsAt);
-    if (
-      startsAt < Date.parse(visibleRange.startsAt) ||
-      startsAt >= Date.parse(visibleRange.endsAt)
-    ) {
-      setDate(scheduleDate(range.startsAt));
-    }
+    showDate(range.startsAt);
   }
 
   function showBooking(booking: CalendarBooking, trigger: HTMLElement) {
@@ -172,6 +188,18 @@ export function BookingCalendar({
           <CardDescription>Vietnam time (UTC+7)</CardDescription>
         </CardHeader>
         <CardContent className="grid min-w-0 gap-4">
+          {!room && (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <Link href={roomsHref} className={buttonVariants({ size: 'sm' })}>
+                {suggested ? 'Find rooms for this time' : 'Find a room to book'}
+              </Link>
+              {suggested && (
+                <p role="status" className="text-sm tabular-nums">
+                  {formatScheduleRange(suggested)} (UTC+7)
+                </p>
+              )}
+            </div>
+          )}
           <div
             className="flex flex-wrap items-center gap-2"
             role="group"
@@ -313,13 +341,15 @@ export function BookingCalendar({
                   bookings={bookings}
                   date={date.toString()}
                   view={view}
-                  canSelect={canSelect}
+                  canSelect={!room || canSelect}
                   showRoom={!room}
-                  selected={selected}
+                  selected={room ? selected : suggested}
                   scrollTime={scrollTime}
                   onSelect={(range) => {
                     setSuggested(range);
-                    selectTime(range);
+                    if (room) {
+                      checkTime(range);
+                    }
                   }}
                   onBooking={(id, trigger) => {
                     const booking = bookings.find((item) => item.id === id);
@@ -334,17 +364,29 @@ export function BookingCalendar({
         </CardContent>
       </Card>
       {canSelect && (
-        <Card>
+        <Card className="min-w-0">
           <CardHeader>
             <CardTitle>
-              <h3>Select a time</h3>
+              <h3>Book room</h3>
             </CardTitle>
-            <CardDescription>
-              Enter a time in UTC+7 or select a free slot in the grid.
+            <CardDescription className="wrap-anywhere">
+              {room.name} · {room.location}
             </CardDescription>
           </CardHeader>
           <CardContent className="grid gap-4">
-            <RoomTimeSelection suggested={suggested} onSelect={selectTime} />
+            <RoomBookingForm
+              room={room}
+              suggested={suggested}
+              onCheckTime={checkTime}
+              onBooked={(booking) => {
+                setSelection(null);
+                setSuggested({
+                  startsAt: booking.startsAt,
+                  endsAt: booking.endsAt,
+                });
+                setDate(scheduleDate(booking.startsAt));
+              }}
+            />
             {selection && (
               <div
                 role="status"

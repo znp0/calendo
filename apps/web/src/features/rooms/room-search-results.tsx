@@ -23,7 +23,10 @@ import {
   roomSearchPage,
 } from '@/features/rooms/room-search-params';
 import type { RoomSearch } from '@/features/rooms/room-search-params';
-import { fetchRooms, ROOMS_QUERY_KEY } from '@/features/rooms/rooms-api';
+import {
+  fetchRooms,
+  ROOM_DISCOVERY_QUERY_KEY,
+} from '@/features/rooms/rooms-api';
 import { formatScheduleRange } from '@/lib/schedule-time';
 
 const PAGE_SIZE = 12;
@@ -80,7 +83,7 @@ function RoomResults({
   hasFilters: boolean;
 }) {
   const { data, error, isPending, isFetching, refetch } = useQuery({
-    queryKey: [...ROOMS_QUERY_KEY, 'discovery', filters, page],
+    queryKey: [...ROOM_DISCOVERY_QUERY_KEY, filters, page],
     queryFn: ({ signal }) =>
       fetchRooms(
         {
