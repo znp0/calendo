@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { optionalScheduleRange, scheduleInputValue } from '@/lib/schedule-time';
+
 function roomLabel(message: string) {
   return z
     .string()
@@ -11,7 +13,7 @@ function roomLabel(message: string) {
 }
 
 const capacityMessage = 'Enter a whole number from 1 to 2,147,483,647.';
-const schema = z.object({
+const schema = optionalScheduleRange.safeExtend({
   name: roomLabel('Enter a room name with up to 128 characters.'),
   location: roomLabel('Enter a floor with up to 128 characters.'),
   minCapacity: z
@@ -47,6 +49,8 @@ export function readRoomSearch(params: SearchParams): z.input<typeof schema> {
     location: params.get('location') ?? '',
     minCapacity: params.get('minCapacity') ?? '',
     amenities: params.getAll('amenities'),
+    startsAt: params.get('startsAt') ?? '',
+    endsAt: params.get('endsAt') ?? '',
   };
 }
 
@@ -76,6 +80,10 @@ export function roomSearchHref(
   }
   for (const amenity of filters.amenities) {
     params.append('amenities', amenity);
+  }
+  if (filters.startsAt && filters.endsAt) {
+    params.set('startsAt', scheduleInputValue(filters.startsAt));
+    params.set('endsAt', scheduleInputValue(filters.endsAt));
   }
   if (page > 1) {
     params.set('page', String(page));

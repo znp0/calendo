@@ -2,10 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import { BookingListItemDto } from '@/modules/bookings/dto/booking-list.dto';
 
-export class RoomCalendarDto {
-  @ApiProperty({ format: 'uuid' })
-  roomId!: string;
-
+export class CalendarDto {
   @ApiProperty({ type: String, format: 'date-time' })
   startsAt!: Date;
 
@@ -14,4 +11,9 @@ export class RoomCalendarDto {
 
   @ApiProperty({ type: [BookingListItemDto] })
   items!: BookingListItemDto[];
+}
+
+export class RoomCalendarDto extends CalendarDto {
+  @ApiProperty({ format: 'uuid' })
+  roomId!: string;
 }

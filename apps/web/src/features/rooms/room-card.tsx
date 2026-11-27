@@ -19,7 +19,15 @@ import type { Room } from '@/features/rooms/rooms-api';
 const numbers = new Intl.NumberFormat('en');
 const amenityPreviewSize = 3;
 
-export function RoomCard({ room, href }: { room: Room; href: string }) {
+export function RoomCard({
+  room,
+  href,
+  availableForRequestedTime,
+}: {
+  room: Room;
+  href: string;
+  availableForRequestedTime: boolean;
+}) {
   const remaining = room.amenities.length - amenityPreviewSize;
 
   return (
@@ -31,6 +39,9 @@ export function RoomCard({ room, href }: { room: Room; href: string }) {
         <RoomStatus status={room.status} />
       </CardHeader>
       <CardContent className="grid gap-4">
+        {availableForRequestedTime && (
+          <Badge variant="outline">Available for selected time</Badge>
+        )}
         <dl className="flex flex-wrap gap-x-4 gap-y-2 text-body">
           <div className="min-w-0">
             <dt className="sr-only">Floor</dt>

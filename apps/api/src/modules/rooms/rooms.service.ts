@@ -14,13 +14,35 @@ import { PrismaService } from '@/modules/prisma/prisma.service';
 import type { CreateRoomDto } from '@/modules/rooms/dto/create-room.dto';
 import { MAX_ROOM_CALENDAR_DAYS } from '@/modules/rooms/dto/room-calendar-query.dto';
 import type { RoomCalendarQueryDto } from '@/modules/rooms/dto/room-calendar-query.dto';
-import type { RoomCalendarDto } from '@/modules/rooms/dto/room-calendar.dto';
+import type {
+  CalendarDto,
+  RoomCalendarDto,
+} from '@/modules/rooms/dto/room-calendar.dto';
 import type { RoomListQueryDto } from '@/modules/rooms/dto/room-list-query.dto';
 import type { RoomDto, RoomListDto } from '@/modules/rooms/dto/room.dto';
 import type { UpdateRoomDto } from '@/modules/rooms/dto/update-room.dto';
 
 function escapePattern(input: string): string {
   return input.replace(/[\\%_]/g, '\\$&');
+}
+
+function parseCalendarRange({ startsAt, endsAt }: RoomCalendarQueryDto) {
+  const range = parseBookingTimeRange(startsAt, endsAt);
+  if (
+    range.end.getTime() - range.start.getTime() >
+    MAX_ROOM_CALENDAR_DAYS * 86_400_000
+  ) {
+    throw new BadRequestException({
+      code: 'VALIDATION_ERROR',
+      message: 'Request validation failed.',
+      fieldErrors: {
+        endsAt: [
+          `The calendar range must span at most ${MAX_ROOM_CALENDAR_DAYS} days.`,
+        ],
+      },
+    });
+  }
+  return range;
 }
 
 @Injectable()
@@ -84,25 +106,19 @@ export class RoomsService {
     return room;
   }
 
-  calendar(
-    id: string,
-    { startsAt, endsAt }: RoomCalendarQueryDto,
-  ): Promise<RoomCalendarDto> {
-    const range = parseBookingTimeRange(startsAt, endsAt);
-    if (
-      range.end.getTime() - range.start.getTime() >
-      MAX_ROOM_CALENDAR_DAYS * 86_400_000
-    ) {
-      throw new BadRequestException({
-        code: 'VALIDATION_ERROR',
-        message: 'Request validation failed.',
-        fieldErrors: {
-          endsAt: [
-            `The calendar range must span at most ${MAX_ROOM_CALENDAR_DAYS} days.`,
-          ],
-        },
-      });
-    }
+  async calendarAcrossRooms(query: RoomCalendarQueryDto): Promise<CalendarDto> {
+    const range = parseCalendarRange(query);
+    const items = await this.prisma.booking.findMany({
+      where: confirmedBookingsDuringWindowWhere(range),
+      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+      include: bookingRoomAndOrganizerInclude,
+    });
+
+    return { startsAt: range.start, endsAt: range.end, items };
+  }
+
+  calendar(id: string, query: RoomCalendarQueryDto): Promise<RoomCalendarDto> {
+    const range = parseCalendarRange(query);
 
     return this.prisma.$transaction(
       async (tx) => {

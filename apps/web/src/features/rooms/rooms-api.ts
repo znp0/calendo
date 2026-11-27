@@ -9,9 +9,13 @@ export const ROOMS_QUERY_KEY = ['rooms'] as const;
 type RoomListQuery = NonNullable<
   operations['RoomsController_list']['parameters']['query']
 >;
+type CalendarQuery =
+  operations['RoomsController_calendarAcrossRooms']['parameters']['query'];
 export type CreateRoom = components['schemas']['CreateRoomDto'];
 export type UpdateRoom = components['schemas']['UpdateRoomDto'];
 export type Room = components['schemas']['RoomDto'];
+export type CalendarBooking =
+  components['schemas']['CalendarDto']['items'][number];
 
 export async function fetchRooms(query: RoomListQuery, signal: AbortSignal) {
   return readApiData(
@@ -22,6 +26,25 @@ export async function fetchRooms(query: RoomListQuery, signal: AbortSignal) {
 export async function fetchRoom(id: string, signal: AbortSignal) {
   return readApiData(
     await api.GET('/api/v1/rooms/{id}', { params: { path: { id } }, signal }),
+  );
+}
+
+export async function fetchCalendar(
+  query: CalendarQuery,
+  signal: AbortSignal,
+  roomId?: string,
+) {
+  if (roomId) {
+    return readApiData(
+      await api.GET('/api/v1/rooms/{id}/calendar', {
+        params: { path: { id: roomId }, query },
+        signal,
+      }),
+    );
+  }
+
+  return readApiData(
+    await api.GET('/api/v1/rooms/calendar', { params: { query }, signal }),
   );
 }
 

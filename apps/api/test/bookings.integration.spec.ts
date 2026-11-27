@@ -744,13 +744,27 @@ describe('booking writes and queries', () => {
       where: { id: booking.roomId },
       data: { status: 'INACTIVE' },
     });
+    const otherRoom = await prisma.room.create({
+      data: { ...roomData, name: 'Phòng họp thứ hai' },
+    });
+    const concurrent = await reserve({
+      roomId: otherRoom.id,
+      organizerId: adminId,
+      startsAt: midnight,
+      endsAt: new Date(`${day}T01:00:00+07:00`),
+    });
 
     const path = `${roomsPath}/${booking.roomId}/calendar`;
+    const allRoomsPath = `${roomsPath}/calendar`;
     const query = {
       startsAt: `${day}T00:00:00+07:00`,
       endsAt: `${nextDay}T00:00:00+07:00`,
     };
     await request(app.getHttpServer()).get(path).query(query).expect(401);
+    await request(app.getHttpServer())
+      .get(allRoomsPath)
+      .query(query)
+      .expect(401);
     const { agent } = await signIn();
     await agent
       .get(path)
@@ -766,6 +780,27 @@ describe('booking writes and queries', () => {
               id: crossing.id,
               startsAt: crossing.startsAt.toISOString(),
               endsAt: crossing.endsAt.toISOString(),
+            },
+          ],
+        });
+      });
+    await agent
+      .get(allRoomsPath)
+      .query(query)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({
+          startsAt: midnight.toISOString(),
+          endsAt: rangeEnd.toISOString(),
+          items: [
+            {
+              id: crossing.id,
+              room: { id: booking.roomId, name: roomData.name },
+            },
+            {
+              id: concurrent.id,
+              room: { id: otherRoom.id, name: otherRoom.name },
+              organizer: { id: adminId, name: 'Admin' },
             },
           ],
         });
@@ -805,6 +840,7 @@ describe('booking writes and queries', () => {
       { ...query, endsAt: overLimit },
     ]) {
       await agent.get(path).query(invalid).expect(400);
+      await agent.get(allRoomsPath).query(invalid).expect(400);
     }
   });
 

@@ -231,6 +231,23 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/api/v1/rooms/calendar': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List confirmed bookings across rooms in a calendar range */
+    get: operations['RoomsController_calendarAcrossRooms'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/users': {
     parameters: {
       query?: never;
@@ -353,6 +370,13 @@ export interface components {
     };
     /** @enum {string} */
     BookingStatus: 'CONFIRMED' | 'CANCELLED';
+    CalendarDto: {
+      /** Format: date-time */
+      endsAt: string;
+      items: components['schemas']['BookingListItemDto'][];
+      /** Format: date-time */
+      startsAt: string;
+    };
     ChangePasswordDto: {
       /** Format: password */
       currentPassword: string;
@@ -1265,6 +1289,46 @@ export interface operations {
       };
       /** @description Room not found. */
       404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+    };
+  };
+  RoomsController_calendarAcrossRooms: {
+    parameters: {
+      query: {
+        /** @description Exclusive end of the calendar range, with an explicit UTC offset or Z. The range can span at most 31 days. */
+        endsAt: string;
+        /** @description Inclusive start of the calendar range, with an explicit UTC offset or Z. */
+        startsAt: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CalendarDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      401: {
         headers: {
           [name: string]: unknown;
         };

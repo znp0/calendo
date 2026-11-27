@@ -18,6 +18,7 @@ import {
 } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FormError, getFormError } from '@/features/account/form-error';
+import { BookingCalendar } from '@/features/rooms/booking-calendar';
 import {
   parseRoomSearch,
   readRoomSearch,
@@ -48,6 +49,10 @@ export function RoomDetail() {
   const back = filters.success
     ? roomSearchHref('/rooms', filters.data, roomSearchPage(params))
     : '/rooms';
+  const requested =
+    filters.success && filters.data.startsAt && filters.data.endsAt
+      ? { startsAt: filters.data.startsAt, endsAt: filters.data.endsAt }
+      : null;
   const { data, error, isPending, isFetching, refetch } = useQuery({
     queryKey: [...ROOMS_QUERY_KEY, 'detail', id],
     queryFn: ({ signal }) => fetchRoom(id, signal),
@@ -56,7 +61,7 @@ export function RoomDetail() {
     error instanceof ApiError && (error.status === 404 || error.status === 400);
 
   return (
-    <div className="grid max-w-5xl gap-6">
+    <div className="grid min-w-0 gap-6">
       <Link
         href={back}
         className={buttonVariants({
@@ -103,7 +108,16 @@ export function RoomDetail() {
           </Button>
         </div>
       )}
-      {data && !error && <RoomProfile room={data} />}
+      {data && !error && (
+        <>
+          <RoomProfile room={data} />
+          <BookingCalendar
+            key={`${data.id}:${requested?.startsAt}:${requested?.endsAt}`}
+            room={data}
+            requested={requested}
+          />
+        </>
+      )}
     </div>
   );
 }

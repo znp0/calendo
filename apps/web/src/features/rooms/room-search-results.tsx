@@ -24,6 +24,7 @@ import {
 } from '@/features/rooms/room-search-params';
 import type { RoomSearch } from '@/features/rooms/room-search-params';
 import { fetchRooms, ROOMS_QUERY_KEY } from '@/features/rooms/rooms-api';
+import { formatScheduleRange } from '@/lib/schedule-time';
 
 const PAGE_SIZE = 12;
 const numberFormat = new Intl.NumberFormat('en');
@@ -87,6 +88,8 @@ function RoomResults({
           location: filters.location || undefined,
           minCapacity: filters.minCapacity,
           amenities: filters.amenities,
+          startsAt: filters.startsAt,
+          endsAt: filters.endsAt,
           page,
           pageSize: PAGE_SIZE,
         },
@@ -115,7 +118,17 @@ function RoomResults({
 
   const pageCount = data ? Math.ceil(data.total / data.pageSize) : 0;
   const pastLastPage = page > 1 && page > pageCount;
+  const requestedTime =
+    filters.startsAt && filters.endsAt
+      ? formatScheduleRange({
+          startsAt: filters.startsAt,
+          endsAt: filters.endsAt,
+        })
+      : null;
   let emptyTitle = hasFilters ? 'No matching rooms.' : 'No active rooms.';
+  if (requestedTime) {
+    emptyTitle = 'No matching rooms available for this time.';
+  }
   if (pastLastPage) {
     emptyTitle = 'No rooms on this page.';
   }
@@ -125,6 +138,7 @@ function RoomResults({
       <p role="status" className="text-sm text-muted-foreground tabular-nums">
         {data &&
           `${numberFormat.format(data.total)} ${data.total === 1 ? 'room' : 'rooms'}`}
+        {data && requestedTime && ` · ${requestedTime} (UTC+7)`}
       </p>
       {isPending && <RoomResultsLoading />}
       {data && data.items.length > 0 && (
@@ -134,6 +148,7 @@ function RoomResults({
               <RoomCard
                 room={room}
                 href={roomSearchHref(`/rooms/${room.id}`, filters, page)}
+                availableForRequestedTime={Boolean(requestedTime)}
               />
             </li>
           ))}

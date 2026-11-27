@@ -3,6 +3,9 @@
   "compilerOptions": {
     "paths": {
       "@/app/globals": ["./src/app/globals.css"],
+      "@/features/rooms/room-calendar-theme": [
+        "./src/features/rooms/room-calendar-theme.css"
+      ],
       "@/*": ["./src/*"]
     }
   },

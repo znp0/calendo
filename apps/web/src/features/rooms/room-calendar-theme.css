@@ -1,0 +1,31 @@
+@import '@fullcalendar/react/skeleton.css';
+@import '@fullcalendar/react/themes/monarch/theme.css';
+
+.room-calendar-grid {
+  --fc-monarch-background: var(--background);
+  --fc-monarch-foreground: var(--foreground);
+  --fc-monarch-border: var(--hairline-soft);
+  --fc-monarch-strong-border: var(--border);
+  --fc-monarch-faint: var(--muted);
+  --fc-monarch-muted: var(--surface-strong);
+  --fc-monarch-strong: var(--border);
+  --fc-monarch-faint-foreground: var(--muted-foreground);
+  --fc-monarch-muted-foreground: var(--muted-foreground);
+  --fc-monarch-event: var(--primary-disabled);
+  --fc-monarch-event-contrast: var(--foreground);
+  --fc-monarch-highlight: var(--surface-strong);
+  --fc-monarch-now: var(--primary-active);
+  --fc-monarch-outline: var(--ring);
+}
+
+.room-calendar-grid .room-calendar-selection {
+  border: 1px solid var(--foreground);
+  border-radius: 4px;
+  background-color: var(--surface-strong);
+  opacity: 1;
+}
+
+.room-calendar-grid .room-calendar-booking {
+  border-radius: 4px;
+  cursor: pointer;
+}

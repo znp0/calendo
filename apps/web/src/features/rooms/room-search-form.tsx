@@ -12,6 +12,8 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldLegend,
+  FieldSet,
 } from '@/components/ui/field';
 import { InputField } from '@/components/ui/input-field';
 import {
@@ -19,10 +21,18 @@ import {
   roomSearchHref,
 } from '@/features/rooms/room-search-params';
 import type { readRoomSearch } from '@/features/rooms/room-search-params';
+import { scheduleInputValue } from '@/lib/schedule-time';
 
 type SearchValues = ReturnType<typeof readRoomSearch>;
 type FormValues = Omit<SearchValues, 'amenities'> & { amenities: string };
-const fields = ['name', 'location', 'minCapacity', 'amenities'] as const;
+const fields = [
+  'name',
+  'location',
+  'minCapacity',
+  'startsAt',
+  'endsAt',
+  'amenities',
+] as const;
 
 export function RoomSearchForm({
   values,
@@ -72,6 +82,8 @@ export function RoomSearchForm({
       location: result.data.location,
       minCapacity: result.data.minCapacity?.toString() ?? '',
       amenities: result.data.amenities.join('\n'),
+      startsAt: scheduleInputValue(result.data.startsAt),
+      endsAt: scheduleInputValue(result.data.endsAt),
     });
     router.push(roomSearchHref('/rooms', result.data, 1), { scroll: false });
   }
@@ -107,6 +119,23 @@ export function RoomSearchForm({
             error={errors.minCapacity?.message}
           />
         </FieldGroup>
+        <FieldSet>
+          <FieldLegend>Requested time (UTC+7)</FieldLegend>
+          <FieldGroup className="min-[744px]:grid min-[744px]:grid-cols-2">
+            <InputField
+              {...register('startsAt')}
+              label="Start date and time"
+              type="datetime-local"
+              error={errors.startsAt?.message}
+            />
+            <InputField
+              {...register('endsAt')}
+              label="End date and time"
+              type="datetime-local"
+              error={errors.endsAt?.message}
+            />
+          </FieldGroup>
+        </FieldSet>
         <div className="grid gap-4 min-[744px]:grid-cols-[minmax(0,1fr)_auto] min-[744px]:items-end">
           <Field data-invalid={Boolean(amenitiesError)}>
             <FieldLabel htmlFor={id}>Amenities</FieldLabel>

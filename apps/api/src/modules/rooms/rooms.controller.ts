@@ -25,7 +25,10 @@ import { ApiErrorDto } from '@/common/http/api-error.dto';
 import { Roles } from '@/modules/auth/auth.decorators';
 import { CreateRoomDto } from '@/modules/rooms/dto/create-room.dto';
 import { RoomCalendarQueryDto } from '@/modules/rooms/dto/room-calendar-query.dto';
-import { RoomCalendarDto } from '@/modules/rooms/dto/room-calendar.dto';
+import {
+  CalendarDto,
+  RoomCalendarDto,
+} from '@/modules/rooms/dto/room-calendar.dto';
 import { RoomListQueryDto } from '@/modules/rooms/dto/room-list-query.dto';
 import { RoomDto, RoomListDto } from '@/modules/rooms/dto/room.dto';
 import { UpdateRoomDto } from '@/modules/rooms/dto/update-room.dto';
@@ -44,6 +47,18 @@ export class RoomsController {
   @ApiOkResponse({ type: RoomListDto })
   list(@Query() query: RoomListQueryDto): Promise<RoomListDto> {
     return this.rooms.list(query);
+  }
+
+  @Get('calendar')
+  @ApiOperation({
+    summary: 'List confirmed bookings across rooms in a calendar range',
+  })
+  @ApiSecurity('session')
+  @ApiOkResponse({ type: CalendarDto })
+  calendarAcrossRooms(
+    @Query() query: RoomCalendarQueryDto,
+  ): Promise<CalendarDto> {
+    return this.rooms.calendarAcrossRooms(query);
   }
 
   @Get(':id')
