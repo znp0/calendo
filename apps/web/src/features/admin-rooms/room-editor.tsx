@@ -21,13 +21,9 @@ import {
 } from '@/components/ui/field';
 import { InputField } from '@/components/ui/input-field';
 import { FormError, getFormError } from '@/features/account/form-error';
-import { createRoom, updateRoom } from '@/features/admin-rooms/admin-rooms-api';
-import type {
-  CreateRoom,
-  Room,
-  UpdateRoom,
-} from '@/features/admin-rooms/admin-rooms-api';
 import type { RoomDialogProps } from '@/features/admin-rooms/room-management';
+import { createRoom, updateRoom } from '@/features/rooms/rooms-api';
+import type { CreateRoom, Room, UpdateRoom } from '@/features/rooms/rooms-api';
 import { ApiError } from '@/lib/api/client';
 
 const MAX_CAPACITY = 2_147_483_647;

@@ -11,9 +11,9 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { FormError, getFormError } from '@/features/account/form-error';
-import { updateRoom } from '@/features/admin-rooms/admin-rooms-api';
-import type { Room } from '@/features/admin-rooms/admin-rooms-api';
 import type { RoomDialogProps } from '@/features/admin-rooms/room-management';
+import { updateRoom } from '@/features/rooms/rooms-api';
+import type { Room } from '@/features/rooms/rooms-api';
 
 export function RoomStatusDialog({
   room,

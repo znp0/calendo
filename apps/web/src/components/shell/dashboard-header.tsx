@@ -22,6 +22,7 @@ import { cn } from '@/lib/utils';
 
 const dashboardLinks = [
   { href: '/', label: 'Dashboard' },
+  { href: '/rooms', label: 'Rooms' },
   { href: '/account', label: 'Account' },
 ] as const;
 const adminLink = { href: '/admin', label: 'Administration' } as const;

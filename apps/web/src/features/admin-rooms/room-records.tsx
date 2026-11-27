@@ -10,7 +10,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import type { Room } from '@/features/admin-rooms/admin-rooms-api';
+import { RoomStatus } from '@/features/rooms/room-status';
+import type { Room } from '@/features/rooms/rooms-api';
 
 export type RoomRecordAction = (
   kind: 'edit' | 'status',
@@ -19,14 +20,6 @@ export type RoomRecordAction = (
 ) => void;
 
 const numberFormat = new Intl.NumberFormat('en');
-
-function RoomStatus({ status }: { status: Room['status'] }) {
-  return status === 'ACTIVE' ? (
-    <Badge variant="active">Active</Badge>
-  ) : (
-    <Badge variant="outline">Inactive</Badge>
-  );
-}
 
 function Amenities({ amenities }: { amenities: string[] }) {
   if (!amenities.length) {

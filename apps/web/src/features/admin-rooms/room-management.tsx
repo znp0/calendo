@@ -26,16 +26,16 @@ import {
 } from '@/components/ui/native-select';
 import { FormError, getFormError } from '@/features/account/form-error';
 import { useSession } from '@/features/account/session-provider';
-import { fetchRooms } from '@/features/admin-rooms/admin-rooms-api';
-import type { Room } from '@/features/admin-rooms/admin-rooms-api';
 import { RoomEditor } from '@/features/admin-rooms/room-editor';
 import {
   RoomRecords,
   RoomRecordsLoading,
 } from '@/features/admin-rooms/room-records';
 import { RoomStatusDialog } from '@/features/admin-rooms/room-status-dialog';
+import { fetchRooms, ROOMS_QUERY_KEY } from '@/features/rooms/rooms-api';
+import type { Room } from '@/features/rooms/rooms-api';
 
-const ROOM_LIST_QUERY_KEY = ['admin', 'rooms'] as const;
+const ROOM_LIST_QUERY_KEY = [...ROOMS_QUERY_KEY, 'admin'] as const;
 const PAGE_SIZE = 20;
 const numberFormat = new Intl.NumberFormat('en');
 
@@ -143,7 +143,7 @@ function RoomDirectory() {
 
       setDialogOpen(false);
       setFeedback(message);
-      void queryClient.invalidateQueries({ queryKey: ROOM_LIST_QUERY_KEY });
+      void queryClient.invalidateQueries({ queryKey: ROOMS_QUERY_KEY });
     },
   };
 

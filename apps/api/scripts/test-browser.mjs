@@ -62,12 +62,37 @@ try {
         })),
       ],
     });
+    const discoveryRoom = {
+      location: 'Tầng 5',
+      capacity: 8,
+      amenities: ['Whiteboard', 'Camera, microphone'],
+    };
     await prisma.room.createMany({
-      data: Array.from({ length: 21 }, (_, index) => ({
-        name: `Z Room ${String(index + 1).padStart(2, '0')}`,
-        location: 'Tầng 12',
-        capacity: 12,
-      })),
+      data: [
+        ...Array.from({ length: 21 }, (_, index) => ({
+          name: `Z Room ${String(index + 1).padStart(2, '0')}`,
+          location: 'Tầng 12',
+          capacity: 12,
+        })),
+        { ...discoveryRoom, name: 'Phòng họp Nguyễn Huệ' },
+        { ...discoveryRoom, name: 'Phòng họp Nguyễn Huệ nhỏ', capacity: 4 },
+        {
+          ...discoveryRoom,
+          name: 'Phòng họp Nguyễn Huệ tầng 6',
+          location: 'Tầng 6',
+        },
+        {
+          ...discoveryRoom,
+          name: 'Phòng họp Nguyễn Huệ phụ',
+          amenities: ['Whiteboard'],
+        },
+        {
+          ...discoveryRoom,
+          id: '6f20b23a-130e-4e7d-b768-a61dd8125d49',
+          name: 'Phòng họp Nguyễn Huệ cũ',
+          status: 'INACTIVE',
+        },
+      ],
     });
   } finally {
     await prisma.$disconnect();

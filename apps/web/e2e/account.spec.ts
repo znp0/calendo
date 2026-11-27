@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { exerciseRoomDiscovery } from './support/room-discovery';
+
 const initialPassword = process.env.E2E_INITIAL_PASSWORD;
 if (!initialPassword) {
   throw new Error('Run pnpm test:e2e to seed test accounts.');
@@ -26,6 +28,9 @@ test('a member can sign in, change their password and sign out', async ({
   await expect(page).toHaveURL(/\/login$/u);
   await signIn(page, email, initialPassword);
   await expect(page.getByText('Welcome, Nguyễn An.')).toBeVisible();
+
+  await test.step('find rooms using shared filters and inspect room details', () =>
+    exerciseRoomDiscovery(page, isMobile));
 
   if (isMobile) {
     const trigger = page.getByRole('button', { name: 'Open navigation' });
