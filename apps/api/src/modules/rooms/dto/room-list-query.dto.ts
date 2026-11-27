@@ -12,10 +12,12 @@ import {
   MaxLength,
   Min,
   NotContains,
+  ValidateIf,
 } from 'class-validator';
 
 import { POSTGRES_INT_MAX } from '@/common/constants/postgres';
 import { PaginationQueryDto } from '@/common/http/pagination.dto';
+import { TimestampWithOffset } from '@/common/http/timestamp-with-offset';
 import { RoomStatus } from '@/generated/prisma/enums';
 
 const roomListStatuses = [...Object.values(RoomStatus), 'ALL'] as const;
@@ -83,4 +85,27 @@ export class RoomListQueryDto extends PaginationQueryDto {
   @ApiPropertyOptional({ enum: roomListStatuses, default: RoomStatus.ACTIVE })
   @IsIn(roomListStatuses)
   status: (typeof roomListStatuses)[number] = RoomStatus.ACTIVE;
+
+  @ApiPropertyOptional({
+    format: 'date-time',
+    description:
+      'Start of the requested slot. Supply both timestamps to search for active rooms available for the entire slot.',
+  })
+  @ValidateIf(
+    (query: RoomListQueryDto) =>
+      query.startsAt !== undefined || query.endsAt !== undefined,
+  )
+  @TimestampWithOffset()
+  startsAt?: string;
+
+  @ApiPropertyOptional({
+    format: 'date-time',
+    description: 'Exclusive end of the requested slot. Required with startsAt.',
+  })
+  @ValidateIf(
+    (query: RoomListQueryDto) =>
+      query.startsAt !== undefined || query.endsAt !== undefined,
+  )
+  @TimestampWithOffset()
+  endsAt?: string;
 }

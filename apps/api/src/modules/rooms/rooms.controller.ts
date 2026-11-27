@@ -24,6 +24,8 @@ import {
 import { ApiErrorDto } from '@/common/http/api-error.dto';
 import { Roles } from '@/modules/auth/auth.decorators';
 import { CreateRoomDto } from '@/modules/rooms/dto/create-room.dto';
+import { RoomCalendarQueryDto } from '@/modules/rooms/dto/room-calendar-query.dto';
+import { RoomCalendarDto } from '@/modules/rooms/dto/room-calendar.dto';
 import { RoomListQueryDto } from '@/modules/rooms/dto/room-list-query.dto';
 import { RoomDto, RoomListDto } from '@/modules/rooms/dto/room.dto';
 import { UpdateRoomDto } from '@/modules/rooms/dto/update-room.dto';
@@ -52,6 +54,21 @@ export class RoomsController {
   @ApiNotFoundResponse({ type: ApiErrorDto })
   get(@Param('id', ParseUUIDPipe) id: string): Promise<RoomDto> {
     return this.rooms.get(id);
+  }
+
+  @Get(':id/calendar')
+  @ApiOperation({
+    summary: 'List confirmed bookings overlapping a room calendar range',
+  })
+  @ApiSecurity('session')
+  @ApiParam({ name: 'id', schema: { type: 'string', format: 'uuid' } })
+  @ApiOkResponse({ type: RoomCalendarDto })
+  @ApiNotFoundResponse({ type: ApiErrorDto, description: 'Room not found.' })
+  calendar(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Query() query: RoomCalendarQueryDto,
+  ): Promise<RoomCalendarDto> {
+    return this.rooms.calendar(id, query);
   }
 
   @Post()

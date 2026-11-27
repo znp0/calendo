@@ -22,13 +22,14 @@ import { createTestApp } from '@test/support/test-app';
 import { testSessionSecret } from '@test/support/test-session';
 
 const bookingsPath = '/api/v1/bookings';
+const roomsPath = '/api/v1/rooms';
 const authPath = '/api/v1/auth';
 const memberEmail = 'member@example.test';
 const adminEmail = 'admin@example.test';
 const password = 'booking integration test password';
 const roomData = { name: 'Phòng họp', location: 'Tầng 2', capacity: 8 };
 
-describe('booking writes', () => {
+describe('booking writes and queries', () => {
   let database: Awaited<ReturnType<typeof migrateTestDatabase>>;
   let app: NestExpressApplication;
   let prisma: PrismaService;
@@ -574,5 +575,347 @@ describe('booking writes', () => {
       status: 'CANCELLED',
     });
     await member.create(booking).expect(201);
+  });
+
+  it('defaults to personal bookings and only lets admins list across the organization', async () => {
+    const own = await reserve();
+    const otherRoom = await prisma.room.create({
+      data: { ...roomData, name: 'Other room' },
+    });
+    const other = await reserve({ roomId: otherRoom.id, organizerId: adminId });
+    await prisma.room.update({
+      where: { id: own.roomId },
+      data: { status: 'INACTIVE' },
+    });
+
+    const guest = request(app.getHttpServer());
+    await guest.get(bookingsPath).expect(401);
+    const { agent: member } = await signIn();
+    const { agent: admin } = await signIn(adminEmail);
+
+    await member
+      .get(bookingsPath)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({
+          page: 1,
+          pageSize: 20,
+          total: 1,
+          items: [
+            expect.objectContaining({
+              id: own.id,
+              organizer: { id: memberId, name: 'Member' },
+              room: {
+                id: own.roomId,
+                name: roomData.name,
+                location: roomData.location,
+              },
+            }),
+          ],
+        });
+      });
+    await member.get(bookingsPath).query({ scope: 'ALL' }).expect(403);
+    await member.get(bookingsPath).query({ organizerId: adminId }).expect(200, {
+      page: 1,
+      pageSize: 20,
+      total: 0,
+      items: [],
+    });
+    await admin
+      .get(bookingsPath)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.total).toBe(1);
+        expect(body.items).toMatchObject([{ id: other.id }]);
+      });
+
+    await prisma.user.update({
+      where: { id: memberId },
+      data: { status: 'INACTIVE' },
+    });
+    await admin
+      .get(bookingsPath)
+      .query({ scope: 'ALL' })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.total).toBe(2);
+      });
+    await admin
+      .get(bookingsPath)
+      .query({ scope: 'ALL', roomId: own.roomId, organizerId: memberId })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.total).toBe(1);
+        expect(body.items).toMatchObject([
+          { id: own.id, organizer: { name: 'Member' } },
+        ]);
+      });
+  });
+
+  it('paginates upcoming, past, and cancelled personal bookings', async () => {
+    const later = await reserve({
+      startsAt: new Date(`${day}T03:00:00Z`),
+      endsAt: new Date(`${day}T04:00:00Z`),
+    });
+    const next = await reserve();
+    const cancelled = await reserve({ status: 'CANCELLED' });
+    const past = await reserve({
+      startsAt: new Date(Date.now() - 120_000),
+      endsAt: new Date(Date.now() - 60_000),
+    });
+    const running = await reserve({
+      startsAt: past.endsAt,
+      endsAt: new Date(Date.now() + 60_000),
+    });
+    const { agent } = await signIn();
+
+    for (const [index, item] of [next, later].entries()) {
+      await agent
+        .get(bookingsPath)
+        .query({ view: 'UPCOMING', page: index + 1, pageSize: 1 })
+        .expect(200)
+        .expect(({ body }) => {
+          expect(body).toMatchObject({
+            page: index + 1,
+            pageSize: 1,
+            total: 2,
+            items: [{ id: item.id }],
+          });
+        });
+    }
+    await agent
+      .get(bookingsPath)
+      .query({ view: 'UPCOMING', page: 3, pageSize: 1 })
+      .expect(200, {
+        page: 3,
+        pageSize: 1,
+        total: 2,
+        items: [],
+      });
+    await agent
+      .get(bookingsPath)
+      .query({ view: 'PAST' })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.items).toMatchObject([{ id: running.id }, { id: past.id }]);
+      });
+    await agent
+      .get(bookingsPath)
+      .query({ view: 'CANCELLED' })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.items).toMatchObject([
+          { id: cancelled.id, status: 'CANCELLED' },
+        ]);
+      });
+    for (const query of [
+      { view: 'UNKNOWN' },
+      { scope: 'UNKNOWN' },
+      { pageSize: 101 },
+      { roomId: 'invalid' },
+    ]) {
+      await agent.get(bookingsPath).query(query).expect(400);
+    }
+  });
+
+  it('shows cross-midnight reservations in both calendar days and excludes boundary-only and cancelled bookings', async () => {
+    const previousDay = new Date(Date.parse(day) - 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const nextDay = new Date(Date.parse(day) + 86_400_000)
+      .toISOString()
+      .slice(0, 10);
+    const midnight = new Date(`${day}T00:00:00+07:00`);
+    const rangeEnd = new Date(`${nextDay}T00:00:00+07:00`);
+    const boundary = await reserve({
+      startsAt: new Date(`${previousDay}T23:00:00+07:00`),
+      endsAt: new Date(`${previousDay}T23:30:00+07:00`),
+    });
+    const crossing = await reserve({
+      startsAt: boundary.endsAt,
+      endsAt: new Date(`${day}T00:30:00+07:00`),
+    });
+    await reserve({
+      startsAt: rangeEnd,
+      endsAt: new Date(`${nextDay}T01:00:00+07:00`),
+    });
+    await reserve({ status: 'CANCELLED' });
+    await prisma.room.update({
+      where: { id: booking.roomId },
+      data: { status: 'INACTIVE' },
+    });
+
+    const path = `${roomsPath}/${booking.roomId}/calendar`;
+    const query = {
+      startsAt: `${day}T00:00:00+07:00`,
+      endsAt: `${nextDay}T00:00:00+07:00`,
+    };
+    await request(app.getHttpServer()).get(path).query(query).expect(401);
+    const { agent } = await signIn();
+    await agent
+      .get(path)
+      .query(query)
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body).toMatchObject({
+          roomId: booking.roomId,
+          startsAt: midnight.toISOString(),
+          endsAt: rangeEnd.toISOString(),
+          items: [
+            {
+              id: crossing.id,
+              startsAt: crossing.startsAt.toISOString(),
+              endsAt: crossing.endsAt.toISOString(),
+            },
+          ],
+        });
+      });
+    await agent
+      .get(path)
+      .query({
+        startsAt: `${previousDay}T00:00:00+07:00`,
+        endsAt: query.startsAt,
+      })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.items).toMatchObject([
+          { id: boundary.id },
+          { id: crossing.id },
+        ]);
+      });
+    await agent
+      .get(path)
+      .query({ startsAt: boundary.endsAt.toISOString(), endsAt: query.endsAt })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.items).toMatchObject([{ id: crossing.id }]);
+      });
+    await agent
+      .get(`${roomsPath}/${randomUUID()}/calendar`)
+      .query(query)
+      .expect(404);
+
+    const overLimit = new Date(
+      midnight.getTime() + 31 * 86_400_000 + 1,
+    ).toISOString();
+    for (const invalid of [
+      { startsAt: query.startsAt },
+      { ...query, startsAt: `${day}T00:00:00` },
+      { ...query, endsAt: query.startsAt },
+      { ...query, endsAt: overLimit },
+    ]) {
+      await agent.get(path).query(invalid).expect(400);
+    }
+  });
+
+  it('keeps booking lists, calendars, and room availability in sync through create, move, and cancel', async () => {
+    const roomDataWithFilters = {
+      ...roomData,
+      capacity: 10,
+      amenities: ['Projector', 'Board'],
+    };
+    const first = await prisma.room.update({
+      where: { id: booking.roomId },
+      data: { ...roomDataWithFilters, name: 'Calendar Room A' },
+    });
+    const second = await prisma.room.create({
+      data: { ...roomDataWithFilters, name: 'Calendar Room B' },
+    });
+    await prisma.room.createMany({
+      data: [
+        {
+          ...roomDataWithFilters,
+          name: 'Calendar Room inactive',
+          status: 'INACTIVE',
+        },
+        { ...roomDataWithFilters, name: 'Calendar Room small', capacity: 2 },
+        {
+          ...roomDataWithFilters,
+          name: 'Calendar Room without board',
+          amenities: ['Projector'],
+        },
+      ],
+    });
+    await reserve({
+      organizerId: adminId,
+      startsAt: new Date(booking.endsAt),
+      endsAt: new Date(`${day}T04:00:00Z`),
+    });
+
+    const { agent, create, update, cancel } = await signIn();
+    const range = { startsAt: booking.startsAt, endsAt: booking.endsAt };
+    const filters = {
+      ...range,
+      name: 'calendar room',
+      location: roomData.location,
+      minCapacity: 8,
+      amenities: ['Board', 'Projector'],
+      status: 'ALL',
+    };
+    const assertAvailable = async (ids: string[]) => {
+      await agent
+        .get(roomsPath)
+        .query(filters)
+        .expect(200)
+        .expect(({ body }) => {
+          expect(body.total).toBe(ids.length);
+          expect(body.items).toMatchObject(ids.map((id) => ({ id })));
+        });
+    };
+    const assertCalendar = async (roomId: string, ids: string[]) => {
+      await agent
+        .get(`${roomsPath}/${roomId}/calendar`)
+        .query(range)
+        .expect(200)
+        .expect(({ body }) => {
+          expect(body.items).toMatchObject(ids.map((id) => ({ id })));
+        });
+    };
+
+    for (const invalid of [
+      { startsAt: range.startsAt },
+      { endsAt: range.endsAt },
+      { ...range, endsAt: range.startsAt },
+      { ...range, startsAt: `${day}T09:00:00` },
+    ]) {
+      await agent.get(roomsPath).query(invalid).expect(400);
+    }
+    await assertAvailable([first.id, second.id]);
+    const { body: created } = await create(booking).expect(201);
+    const id = created.id as string;
+    await assertAvailable([second.id]);
+    await assertCalendar(first.id, [id]);
+    await agent
+      .get(bookingsPath)
+      .query({ view: 'UPCOMING' })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.items).toMatchObject([{ id, roomId: first.id }]);
+      });
+
+    await update(id, { roomId: second.id }).expect(200);
+    await assertAvailable([first.id]);
+    await assertCalendar(first.id, []);
+    await assertCalendar(second.id, [id]);
+    await agent
+      .get(bookingsPath)
+      .query({ view: 'UPCOMING' })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.items).toMatchObject([{ id, roomId: second.id }]);
+      });
+
+    await cancel(id).expect(200);
+    await assertAvailable([first.id, second.id]);
+    await assertCalendar(second.id, []);
+    await agent
+      .get(bookingsPath)
+      .query({ view: 'CANCELLED' })
+      .expect(200)
+      .expect(({ body }) => {
+        expect(body.items).toMatchObject([
+          { id, roomId: second.id, status: 'CANCELLED' },
+        ]);
+      });
   });
 });

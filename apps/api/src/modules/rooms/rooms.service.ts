@@ -5,8 +5,16 @@ import {
 } from '@nestjs/common';
 
 import { Prisma } from '@/generated/prisma/client';
+import {
+  bookingRoomAndOrganizerInclude,
+  confirmedBookingsDuringWindowWhere,
+} from '@/modules/bookings/booking-queries';
+import { parseBookingTimeRange } from '@/modules/bookings/booking-time-range';
 import { PrismaService } from '@/modules/prisma/prisma.service';
 import type { CreateRoomDto } from '@/modules/rooms/dto/create-room.dto';
+import { MAX_ROOM_CALENDAR_DAYS } from '@/modules/rooms/dto/room-calendar-query.dto';
+import type { RoomCalendarQueryDto } from '@/modules/rooms/dto/room-calendar-query.dto';
+import type { RoomCalendarDto } from '@/modules/rooms/dto/room-calendar.dto';
 import type { RoomListQueryDto } from '@/modules/rooms/dto/room-list-query.dto';
 import type { RoomDto, RoomListDto } from '@/modules/rooms/dto/room.dto';
 import type { UpdateRoomDto } from '@/modules/rooms/dto/update-room.dto';
@@ -27,6 +35,8 @@ export class RoomsService {
     minCapacity,
     amenities,
     status,
+    startsAt,
+    endsAt,
   }: RoomListQueryDto): Promise<RoomListDto> {
     const where: Prisma.RoomWhereInput = {
       status: status === 'ALL' ? undefined : status,
@@ -39,6 +49,11 @@ export class RoomsService {
       capacity: minCapacity === undefined ? undefined : { gte: minCapacity },
       amenities: amenities?.length ? { hasEvery: amenities } : undefined,
     };
+    if (startsAt !== undefined && endsAt !== undefined) {
+      const range = parseBookingTimeRange(startsAt, endsAt);
+      where.AND = { status: 'ACTIVE' };
+      where.bookings = { none: confirmedBookingsDuringWindowWhere(range) };
+    }
 
     return this.prisma.$transaction(
       async (tx) => {
@@ -67,6 +82,54 @@ export class RoomsService {
     }
 
     return room;
+  }
+
+  calendar(
+    id: string,
+    { startsAt, endsAt }: RoomCalendarQueryDto,
+  ): Promise<RoomCalendarDto> {
+    const range = parseBookingTimeRange(startsAt, endsAt);
+    if (
+      range.end.getTime() - range.start.getTime() >
+      MAX_ROOM_CALENDAR_DAYS * 86_400_000
+    ) {
+      throw new BadRequestException({
+        code: 'VALIDATION_ERROR',
+        message: 'Request validation failed.',
+        fieldErrors: {
+          endsAt: [
+            `The calendar range must span at most ${MAX_ROOM_CALENDAR_DAYS} days.`,
+          ],
+        },
+      });
+    }
+
+    return this.prisma.$transaction(
+      async (tx) => {
+        const room = await tx.room.findUnique({
+          where: { id },
+          select: {
+            id: true,
+            bookings: {
+              where: confirmedBookingsDuringWindowWhere(range),
+              orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+              include: bookingRoomAndOrganizerInclude,
+            },
+          },
+        });
+        if (!room) {
+          throw new NotFoundException();
+        }
+
+        return {
+          roomId: room.id,
+          startsAt: range.start,
+          endsAt: range.end,
+          items: room.bookings,
+        };
+      },
+      { isolationLevel: 'RepeatableRead' },
+    );
   }
 
   create({

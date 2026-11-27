@@ -9,6 +9,13 @@ import {
 
 import { Prisma } from '@/generated/prisma/client';
 import type { RoomStatus, UserRole } from '@/generated/prisma/enums';
+import { bookingRoomAndOrganizerInclude } from '@/modules/bookings/booking-queries';
+import {
+  ensureValidRange,
+  parseBookingTimeRange,
+} from '@/modules/bookings/booking-time-range';
+import type { BookingListQueryDto } from '@/modules/bookings/dto/booking-list-query.dto';
+import type { BookingListDto } from '@/modules/bookings/dto/booking-list.dto';
 import type { BookingDto } from '@/modules/bookings/dto/booking.dto';
 import type { CreateBookingDto } from '@/modules/bookings/dto/create-booking.dto';
 import type { UpdateBookingDto } from '@/modules/bookings/dto/update-booking.dto';
@@ -28,16 +35,6 @@ type BookingSchedule = Pick<
   BookingDto,
   'roomId' | 'organizerId' | 'startsAt' | 'endsAt' | 'status'
 >;
-
-function ensureValidRange(start: Date, end: Date): void {
-  if (end <= start) {
-    throw new BadRequestException({
-      code: 'VALIDATION_ERROR',
-      message: 'Request validation failed.',
-      fieldErrors: { endsAt: ['The end time must be after the start time.'] },
-    });
-  }
-}
 
 function ensureFutureStart(start: Date): void {
   if (start.getTime() <= Date.now()) {
@@ -77,13 +74,58 @@ function ensureBookingCanBeChanged(booking: BookingSchedule): void {
 export class BookingsService {
   constructor(private readonly prisma: PrismaService) {}
 
+  list(
+    actor: BookingActor,
+    { page, pageSize, scope, view, roomId, organizerId }: BookingListQueryDto,
+  ): Promise<BookingListDto> {
+    const where: Prisma.BookingWhereInput = { roomId, organizerId };
+    if (scope === 'MINE') {
+      where.AND = { organizerId: actor.id };
+    } else if (actor.role !== 'ADMIN') {
+      throw new ForbiddenException(
+        'Only administrators can list bookings across the organization.',
+      );
+    }
+
+    if (view === 'UPCOMING') {
+      where.status = 'CONFIRMED';
+      where.startsAt = { gt: new Date() };
+    } else if (view === 'PAST') {
+      where.status = 'CONFIRMED';
+      where.startsAt = { lte: new Date() };
+    } else if (view === 'CANCELLED') {
+      where.status = 'CANCELLED';
+    }
+
+    return this.prisma.$transaction(
+      async (tx) => {
+        const total = await tx.booking.count({ where });
+        const skip = (page - 1) * pageSize;
+        const items =
+          skip < total
+            ? await tx.booking.findMany({
+                where,
+                skip,
+                take: pageSize,
+                orderBy: [
+                  { startsAt: view === 'UPCOMING' ? 'asc' : 'desc' },
+                  { id: 'asc' },
+                ],
+                include: bookingRoomAndOrganizerInclude,
+              })
+            : [];
+
+        return { items, page, pageSize, total };
+      },
+      { isolationLevel: 'RepeatableRead' },
+    );
+  }
+
   create(
     session: BookingSession,
     { title, roomId, startsAt, endsAt }: CreateBookingDto,
   ): Promise<BookingDto> {
-    const start = new Date(startsAt);
-    const end = new Date(endsAt);
-    ensureValidRange(start, end);
+    const { start, end } = parseBookingTimeRange(startsAt, endsAt);
 
     return this.write(session, async (tx, actor) => {
       const room = await this.lockRoom(tx, roomId);

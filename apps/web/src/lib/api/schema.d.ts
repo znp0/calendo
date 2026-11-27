@@ -93,7 +93,8 @@ export interface paths {
       path?: never;
       cookie?: never;
     };
-    get?: never;
+    /** List personal or organization-wide bookings */
+    get: operations['BookingsController_list'];
     put?: never;
     /** Reserve a room as the signed-in user */
     post: operations['BookingsController_create'];
@@ -213,6 +214,23 @@ export interface paths {
     patch: operations['RoomsController_update'];
     trace?: never;
   };
+  '/api/v1/rooms/{id}/calendar': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /** List confirmed bookings overlapping a room calendar range */
+    get: operations['RoomsController_calendar'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/api/v1/users': {
     parameters: {
       query?: never;
@@ -296,6 +314,43 @@ export interface components {
       /** Format: date-time */
       updatedAt: string;
     };
+    BookingListDto: {
+      items: components['schemas']['BookingListItemDto'][];
+      page: number;
+      pageSize: number;
+      total: number;
+    };
+    BookingListItemDto: {
+      /** Format: date-time */
+      createdAt: string;
+      /** Format: date-time */
+      endsAt: string;
+      /** Format: uuid */
+      id: string;
+      organizer: components['schemas']['BookingOrganizerDto'];
+      /** Format: uuid */
+      organizerId: string;
+      room: components['schemas']['BookingRoomDto'];
+      /** Format: uuid */
+      roomId: string;
+      /** Format: date-time */
+      startsAt: string;
+      status: components['schemas']['BookingStatus'];
+      title: string;
+      /** Format: date-time */
+      updatedAt: string;
+    };
+    BookingOrganizerDto: {
+      /** Format: uuid */
+      id: string;
+      name: string;
+    };
+    BookingRoomDto: {
+      /** Format: uuid */
+      id: string;
+      location: string;
+      name: string;
+    };
     /** @enum {string} */
     BookingStatus: 'CONFIRMED' | 'CANCELLED';
     ChangePasswordDto: {
@@ -358,6 +413,15 @@ export interface components {
       /** @description Token bound to the current session. */
       csrfToken: string;
       user: components['schemas']['AuthenticatedUserDto'];
+    };
+    RoomCalendarDto: {
+      /** Format: date-time */
+      endsAt: string;
+      items: components['schemas']['BookingListItemDto'][];
+      /** Format: uuid */
+      roomId: string;
+      /** Format: date-time */
+      startsAt: string;
     };
     RoomDto: {
       amenities: string[];
@@ -653,6 +717,59 @@ export interface operations {
       };
     };
   };
+  BookingsController_list: {
+    parameters: {
+      query?: {
+        /** @description Filter within the selected scope. */
+        organizerId?: string;
+        page?: number;
+        pageSize?: number;
+        roomId?: string;
+        /** @description ALL requires an administrator session. */
+        scope?: 'MINE' | 'ALL';
+        /** @description UPCOMING and PAST include confirmed bookings. A booking moves to PAST when it starts. */
+        view?: 'ALL' | 'UPCOMING' | 'PAST' | 'CANCELLED';
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BookingListDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      403: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+    };
+  };
   BookingsController_create: {
     parameters: {
       query?: never;
@@ -912,6 +1029,8 @@ export interface operations {
       query?: {
         /** @description Match every requested amenity by its exact label. Repeat the amenities parameter for multiple labels. */
         amenities?: string[];
+        /** @description Exclusive end of the requested slot. Required with startsAt. */
+        endsAt?: string;
         /** @description Case-insensitive match for the floor label. */
         location?: string;
         minCapacity?: number;
@@ -919,6 +1038,8 @@ export interface operations {
         name?: string;
         page?: number;
         pageSize?: number;
+        /** @description Start of the requested slot. Supply both timestamps to search for active rooms available for the entire slot. */
+        startsAt?: string;
         status?: 'ACTIVE' | 'INACTIVE' | 'ALL';
       };
       header?: never;
@@ -1092,6 +1213,57 @@ export interface operations {
           'application/json': components['schemas']['ApiErrorDto'];
         };
       };
+      404: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+    };
+  };
+  RoomsController_calendar: {
+    parameters: {
+      query: {
+        /** @description Exclusive end of the calendar range, with an explicit UTC offset or Z. The range can span at most 31 days. */
+        endsAt: string;
+        /** @description Inclusive start of the calendar range, with an explicit UTC offset or Z. */
+        startsAt: string;
+      };
+      header?: never;
+      path: {
+        id: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['RoomCalendarDto'];
+        };
+      };
+      400: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['ApiErrorDto'];
+        };
+      };
+      /** @description Room not found. */
       404: {
         headers: {
           [name: string]: unknown;
