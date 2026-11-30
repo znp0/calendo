@@ -1,5 +1,11 @@
 'use client';
 
+import Calendar03Icon from '@hugeicons/core-free-icons/Calendar03Icon';
+import Home01Icon from '@hugeicons/core-free-icons/Home01Icon';
+import Door01Icon from '@hugeicons/core-free-icons/Door01Icon';
+import Bookmark02Icon from '@hugeicons/core-free-icons/Bookmark02Icon';
+import UserCircleIcon from '@hugeicons/core-free-icons/UserCircleIcon';
+import ShieldCheckIcon from '@hugeicons/core-free-icons/ShieldCheckIcon';
 import Menu01Icon from '@hugeicons/core-free-icons/Menu01Icon';
 import { HugeiconsIcon } from '@hugeicons/react';
 import Link from 'next/link';
@@ -21,13 +27,17 @@ import { SignOutButton } from '@/features/account/sign-out-button';
 import { cn } from '@/lib/utils';
 
 const dashboardLinks = [
-  { href: '/', label: 'Dashboard' },
-  { href: '/rooms', label: 'Rooms' },
-  { href: '/calendar', label: 'Calendar' },
-  { href: '/bookings', label: 'My bookings' },
-  { href: '/account', label: 'Account' },
+  { href: '/', label: 'Dashboard', icon: Home01Icon },
+  { href: '/rooms', label: 'Rooms', icon: Door01Icon },
+  { href: '/calendar', label: 'Calendar', icon: Calendar03Icon },
+  { href: '/bookings', label: 'My bookings', icon: Bookmark02Icon },
+  { href: '/account', label: 'Account', icon: UserCircleIcon },
 ] as const;
-const adminLink = { href: '/admin', label: 'Administration' } as const;
+const adminLink = {
+  href: '/admin',
+  label: 'Administration',
+  icon: ShieldCheckIcon,
+} as const;
 
 function Navigation({
   mobile = false,
@@ -44,11 +54,9 @@ function Navigation({
   return (
     <nav
       aria-label="Main navigation"
-      className={
-        mobile ? 'flex flex-col gap-1 px-4' : 'flex h-full items-stretch gap-6'
-      }
+      className={mobile ? 'flex flex-col gap-1 px-4' : 'flex flex-col gap-1.5'}
     >
-      {links.map(({ href, label }) => {
+      {links.map(({ href, label, icon }) => {
         const active =
           path === href || (href !== '/' && path.startsWith(`${href}/`));
         return (
@@ -58,14 +66,17 @@ function Navigation({
             onNavigate={onNavigate}
             aria-current={active ? 'page' : undefined}
             className={cn(
-              'flex min-h-11 items-center text-base font-semibold hover:text-foreground focus-visible:outline-offset-[-3px]',
-              mobile ? 'rounded-sm px-3 hover:bg-muted' : 'border-b-2 px-1',
+              'flex min-h-12 items-center gap-3 rounded-sm px-3 text-sm font-medium transition-colors hover:bg-muted focus-visible:outline-offset-[-3px]',
               active
-                ? 'border-foreground text-foreground'
-                : 'border-transparent text-muted-foreground',
-              mobile && active && 'bg-muted',
+                ? 'bg-primary-disabled/40 text-primary-active'
+                : 'text-muted-foreground hover:text-foreground',
             )}
           >
+            <HugeiconsIcon
+              icon={icon}
+              aria-hidden="true"
+              className="size-5 shrink-0"
+            />
             {label}
           </Link>
         );
@@ -79,43 +90,65 @@ export function DashboardHeader() {
   const [navigationOpen, setNavigationOpen] = useState(false);
 
   return (
-    <header className="border-b border-border bg-background">
-      <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 min-[960px]:grid min-[960px]:min-h-20 min-[960px]:grid-cols-[1fr_auto_1fr]">
-        <div className="justify-self-start">
+    <>
+      <aside className="fixed inset-y-0 left-0 hidden w-60 border-r border-border bg-card min-[960px]:block">
+        <div className="sticky top-0 flex h-dvh flex-col gap-8 overflow-y-auto px-5 py-7">
           <Brand />
-        </div>
-        <div className="hidden self-stretch min-[960px]:block">
           <Navigation />
-        </div>
-        <div className="hidden min-w-0 items-center justify-end gap-4 min-[960px]:flex">
-          <span className="truncate text-sm font-medium">{user.name}</span>
-          <SignOutButton />
-        </div>
-        <div className="min-[960px]:hidden">
-          <Sheet open={navigationOpen} onOpenChange={setNavigationOpen}>
-            <SheetTrigger
-              aria-label="Open navigation"
-              render={<Button variant="outline" size="icon" />}
-            >
-              <HugeiconsIcon
-                icon={Menu01Icon}
-                strokeWidth={2}
+          <div className="mt-auto grid gap-4 border-t border-border pt-5">
+            <div className="flex min-w-0 items-center gap-3">
+              <span
                 aria-hidden="true"
-              />
-            </SheetTrigger>
-            <SheetContent aria-describedby={undefined}>
-              <SheetHeader>
-                <SheetTitle>Navigation</SheetTitle>
-              </SheetHeader>
-              <Navigation mobile onNavigate={() => setNavigationOpen(false)} />
-              <SheetFooter>
-                <p className="break-words font-medium">{user.name}</p>
-                <SignOutButton />
-              </SheetFooter>
-            </SheetContent>
-          </Sheet>
+                className="grid size-10 shrink-0 place-items-center rounded-full bg-secondary font-semibold"
+              >
+                {user.name.slice(0, 1)}
+              </span>
+              <div className="min-w-0">
+                <p className="truncate text-sm font-semibold">{user.name}</p>
+                <p className="text-xs text-muted-foreground">
+                  {user.role === 'ADMIN' ? 'Administrator' : 'Workspace member'}
+                </p>
+              </div>
+            </div>
+            <SignOutButton />
+          </div>
         </div>
-      </div>
-    </header>
+      </aside>
+      <header className="border-b border-border bg-card min-[960px]:hidden">
+        <div className="flex min-h-20 items-center justify-between gap-4 px-4 sm:px-6">
+          <Brand />
+          <div className="flex items-center gap-3 min-[960px]:hidden">
+            <span className="max-w-24 text-right text-xs text-muted-foreground">
+              Vietnam time (UTC+7)
+            </span>
+            <Sheet open={navigationOpen} onOpenChange={setNavigationOpen}>
+              <SheetTrigger
+                aria-label="Open navigation"
+                render={<Button variant="outline" size="icon" />}
+              >
+                <HugeiconsIcon
+                  icon={Menu01Icon}
+                  strokeWidth={2}
+                  aria-hidden="true"
+                />
+              </SheetTrigger>
+              <SheetContent aria-describedby={undefined}>
+                <SheetHeader>
+                  <SheetTitle>Navigation</SheetTitle>
+                </SheetHeader>
+                <Navigation
+                  mobile
+                  onNavigate={() => setNavigationOpen(false)}
+                />
+                <SheetFooter>
+                  <p className="break-words font-medium">{user.name}</p>
+                  <SignOutButton />
+                </SheetFooter>
+              </SheetContent>
+            </Sheet>
+          </div>
+        </div>
+      </header>
+    </>
   );
 }

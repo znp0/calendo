@@ -127,7 +127,7 @@ function RoomProfile({ room }: { room: Room }) {
 
   return (
     <article aria-labelledby={titleId} className="grid gap-6">
-      <header className="grid justify-items-start gap-2">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <h1
           id={titleId}
           className="wrap-anywhere text-[1.375rem] leading-[1.4] font-medium tracking-[-0.02em]"

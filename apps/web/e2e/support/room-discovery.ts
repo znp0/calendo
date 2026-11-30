@@ -1,12 +1,13 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { openRoomFilters } from './room-filters';
+
 export async function exerciseRoomDiscovery(page: Page, isMobile: boolean) {
   const room = 'Phòng họp Nguyễn Huệ';
-  const filterText = 'Whiteboard\nCamera, microphone';
 
   await page.route(
-    '**/api/v1/rooms?*',
+    /\/api\/v1\/rooms\?(?=.*pageSize=12)/u,
     (route) => route.fulfill({ status: 503 }),
     { times: 1 },
   );
@@ -28,17 +29,48 @@ export async function exerciseRoomDiscovery(page: Page, isMobile: boolean) {
   await expect(page).toHaveURL(/\/rooms\?page=2$/u);
   await expect(pagination).toContainText('Page 2 of');
 
-  const filters = page.getByRole('search', { name: 'Find meeting rooms' });
-  await filters.getByLabel('Room name').fill('Nguyễn Huệ');
+  const search = page.getByRole('search', { name: 'Find meeting rooms' });
+  await search.getByLabel('Room name').fill('Nguyễn Huệ');
+  let filters = await openRoomFilters(page, isMobile);
   await filters.getByLabel('Floor').fill('tầng 5');
   await filters.getByLabel('Minimum capacity').fill('0');
-  await filters.getByLabel('Amenities', { exact: true }).fill(filterText);
+  const amenities = filters.getByRole('group', {
+    name: 'Amenities',
+    exact: true,
+  });
+  for (const amenity of ['Whiteboard', 'Camera, microphone']) {
+    await amenities
+      .getByRole('checkbox', { name: amenity, exact: true })
+      .check();
+  }
+  await filters
+    .getByRole('searchbox', { name: 'Search amenities' })
+    .fill('Camera');
+  await expect(
+    amenities.getByRole('checkbox', { name: 'Whiteboard', exact: true }),
+  ).toHaveCount(0);
+  await expect(
+    amenities.getByRole('checkbox', {
+      name: 'Camera, microphone',
+      exact: true,
+    }),
+  ).toBeChecked();
+  await filters.getByRole('searchbox', { name: 'Search amenities' }).clear();
   await filters.getByRole('button', { name: 'Search rooms' }).click();
   await expect(filters.getByLabel('Minimum capacity')).toBeFocused();
   await expect(filters.getByRole('alert')).toContainText(
     'Enter a whole number from 1',
   );
 
+  await expect(
+    filters.getByRole('checkbox', { name: 'Whiteboard', exact: true }),
+  ).toBeChecked();
+  await expect(
+    filters.getByRole('checkbox', {
+      name: 'Camera, microphone',
+      exact: true,
+    }),
+  ).toBeChecked();
   await filters.getByLabel('Minimum capacity').fill('8');
   await filters.getByRole('button', { name: 'Search rooms' }).click();
   const results = page.getByRole('list', { name: 'Meeting rooms' });
@@ -48,23 +80,33 @@ export async function exerciseRoomDiscovery(page: Page, isMobile: boolean) {
   });
   await expect(details).toBeVisible();
   await expect(results.getByRole('heading', { level: 2 })).toHaveCount(1);
-  const search = new URL(page.url()).searchParams;
-  expect(search.get('name')).toBe('Nguyễn Huệ');
-  expect(search.get('location')).toBe('tầng 5');
-  expect(search.get('minCapacity')).toBe('8');
-  expect(search.getAll('amenities')).toEqual([
+  const params = new URL(page.url()).searchParams;
+  expect(params.get('name')).toBe('Nguyễn Huệ');
+  expect(params.get('location')).toBe('tầng 5');
+  expect(params.get('minCapacity')).toBe('8');
+  expect(params.getAll('amenities')).toEqual([
     'Whiteboard',
     'Camera, microphone',
   ]);
-  expect(search.has('page')).toBe(false);
+  expect(params.has('page')).toBe(false);
 
   await page.reload();
-  await expect(filters.getByLabel('Room name')).toHaveValue('Nguyễn Huệ');
+  await expect(search.getByLabel('Room name')).toHaveValue('Nguyễn Huệ');
+  filters = await openRoomFilters(page, isMobile);
   await expect(filters.getByLabel('Floor')).toHaveValue('tầng 5');
   await expect(filters.getByLabel('Minimum capacity')).toHaveValue('8');
-  await expect(filters.getByLabel('Amenities', { exact: true })).toHaveValue(
-    filterText,
-  );
+  await expect(
+    filters.getByRole('checkbox', { name: 'Whiteboard', exact: true }),
+  ).toBeChecked();
+  await expect(
+    filters.getByRole('checkbox', {
+      name: 'Camera, microphone',
+      exact: true,
+    }),
+  ).toBeChecked();
+  if (isMobile) {
+    await page.keyboard.press('Escape');
+  }
   const filteredUrl = page.url();
   await details.focus();
   await page.keyboard.press('Enter');
@@ -89,12 +131,19 @@ export async function exerciseRoomDiscovery(page: Page, isMobile: boolean) {
   await expect(page).toHaveURL(filteredUrl);
   await expect(details).toBeVisible();
 
+  filters = await openRoomFilters(page, isMobile);
   await filters.getByLabel('Floor').fill('Tầng 99');
   await filters.getByRole('button', { name: 'Search rooms' }).click();
   await expect(page.getByText('No matching rooms.')).toBeVisible();
-  await filters.getByRole('link', { name: 'Clear filters' }).click();
+  await search
+    .getByRole('link', { name: 'Clear filters', exact: true })
+    .click();
   await expect(page).toHaveURL(/\/rooms$/u);
+  filters = await openRoomFilters(page, isMobile);
   await expect(filters.getByLabel('Floor')).toHaveValue('');
+  if (isMobile) {
+    await page.keyboard.press('Escape');
+  }
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),
   ).toBeLessThanOrEqual(await page.evaluate(() => window.innerWidth));

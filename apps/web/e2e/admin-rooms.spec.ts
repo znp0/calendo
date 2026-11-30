@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { chooseOption } from './support/select';
+
 import { csrfHeaders, useSignedInSession } from './support/account';
 import {
   createReservation,
@@ -7,6 +9,8 @@ import {
   vietnamDate,
   vietnamTime,
 } from './support/bookings';
+
+test.use({ colorScheme: 'dark' });
 
 test('an admin can manage room details, amenities and activation', async ({
   page,
@@ -49,6 +53,9 @@ test('an admin can manage room details, amenities and activation', async ({
   const editor = page.getByRole('dialog');
   const confirmation = page.getByRole('alertdialog');
   const filters = page.getByRole('search', { name: 'Filter rooms' });
+  await expect(
+    filters.getByRole('button', { name: 'Clear filters' }),
+  ).toBeDisabled();
 
   await create.click();
   await editor.getByRole('button', { name: 'Create room' }).click();
@@ -106,7 +113,7 @@ test('an admin can manage room details, amenities and activation', async ({
   });
 
   await filters.getByLabel('Search by room name').fill(updatedName);
-  await filters.getByLabel('Status').selectOption('ACTIVE');
+  await chooseOption(filters.getByLabel('Status'), 'Active');
   await filters.getByRole('button', { name: 'Apply filters' }).click();
   const deactivate = page.getByRole('button', {
     name: `Deactivate ${updatedName}`,
@@ -143,7 +150,7 @@ test('an admin can manage room details, amenities and activation', async ({
 
   await page.reload();
   await filters.getByLabel('Search by room name').fill(updatedName);
-  await filters.getByLabel('Status').selectOption('INACTIVE');
+  await chooseOption(filters.getByLabel('Status'), 'Inactive');
   await filters.getByRole('button', { name: 'Apply filters' }).click();
   const records = page.getByRole(isMobile ? 'list' : 'table', {
     name: 'Rooms',
@@ -159,6 +166,9 @@ test('an admin can manage room details, amenities and activation', async ({
   await expect(page.getByText('No rooms match your filters.')).toBeVisible();
 
   await filters.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(
+    filters.getByRole('button', { name: 'Clear filters' }),
+  ).toBeDisabled();
   await expect(deactivate).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),

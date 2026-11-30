@@ -11,7 +11,14 @@ export const metadata: Metadata = { title: 'Rooms | Calendo' };
 export default function RoomsPage() {
   return (
     <div className="grid gap-6">
-      <h1 className="page-title">Rooms</h1>
+      <header className="page-intro">
+        <div>
+          <h1 className="page-title">Rooms</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Search rooms by floor, capacity, amenities, and availability.
+          </p>
+        </div>
+      </header>
       <Suspense fallback={<RoomResultsLoading />}>
         <RoomSearchResults />
       </Suspense>

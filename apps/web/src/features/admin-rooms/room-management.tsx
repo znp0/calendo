@@ -10,6 +10,7 @@ import {
 import { useId, useRef, useState } from 'react';
 import type { SubmitEvent } from 'react';
 
+import { FilterActions } from '@/components/forms/filter-actions';
 import { AdminRequired } from '@/components/shell/admin-required';
 import { Button } from '@/components/ui/button';
 import {
@@ -20,10 +21,7 @@ import {
 } from '@/components/ui/empty';
 import { Field, FieldGroup, FieldLabel } from '@/components/ui/field';
 import { InputField } from '@/components/ui/input-field';
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@/components/ui/native-select';
+import { SelectField } from '@/components/ui/select-field';
 import { FormError, getFormError } from '@/features/account/form-error';
 import { useSession } from '@/features/account/session-provider';
 import { RoomEditor } from '@/features/admin-rooms/room-editor';
@@ -192,34 +190,27 @@ function RoomDirectory() {
         onSubmit={submitFilters}
         onReset={() => applyFilters(initialFilters)}
       >
-        <FieldGroup className="min-[744px]:grid min-[744px]:grid-cols-[minmax(0,2fr)_minmax(9rem,1fr)_auto] min-[744px]:items-end">
+        <FieldGroup className="min-[744px]:grid min-[744px]:grid-cols-3 min-[744px]:items-start">
           <InputField
             label="Search by room name"
+            fieldClassName="min-[744px]:col-span-2"
             name="name"
             type="search"
             maxLength={128}
           />
           <Field>
             <FieldLabel htmlFor={statusId}>Status</FieldLabel>
-            <NativeSelect id={statusId} name="status" className="w-full">
-              <NativeSelectOption value="ALL">All statuses</NativeSelectOption>
-              <NativeSelectOption value="ACTIVE">Active</NativeSelectOption>
-              <NativeSelectOption value="INACTIVE">Inactive</NativeSelectOption>
-            </NativeSelect>
+            <SelectField
+              id={statusId}
+              name="status"
+              options={[
+                { value: 'ALL', label: 'All statuses' },
+                { value: 'ACTIVE', label: 'Active' },
+                { value: 'INACTIVE', label: 'Inactive' },
+              ]}
+            />
           </Field>
-          <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" variant="outline">
-              Apply filters
-            </Button>
-            <Button
-              type="reset"
-              size="sm"
-              variant="secondary"
-              disabled={!filtered}
-            >
-              Clear filters
-            </Button>
-          </div>
+          <FilterActions hasFilters={filtered} />
         </FieldGroup>
       </form>
 

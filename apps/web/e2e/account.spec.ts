@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { chooseOption } from './support/select';
+
 import {
   expireSession,
   initialPassword,
@@ -16,6 +18,8 @@ import {
   vietnamTime,
 } from './support/bookings';
 import { exerciseRoomDiscovery } from './support/room-discovery';
+
+test.use({ colorScheme: 'dark' });
 
 test('a member can sign in, change their password and sign out', async ({
   page,
@@ -175,6 +179,9 @@ test('an admin can create, edit, deactivate, and reactivate a user account', asy
   const editor = page.getByRole('dialog');
   const confirmation = page.getByRole('alertdialog');
   const filters = page.getByRole('search', { name: 'Filter user accounts' });
+  await expect(
+    filters.getByRole('button', { name: 'Clear filters' }),
+  ).toBeDisabled();
   const pagination = page.getByRole('navigation', {
     name: 'User account pages',
   });
@@ -187,7 +194,7 @@ test('an admin can create, edit, deactivate, and reactivate a user account', asy
   await pagination.getByRole('button', { name: 'Previous' }).click();
   await expect(pagination).toContainText('Page 1');
   await page.getByRole('button', { name: 'Edit Workspace Admin' }).click();
-  await editor.getByLabel('Role').selectOption('MEMBER');
+  await chooseOption(editor.getByLabel('Role'), 'Member');
   await editor.getByRole('button', { name: 'Save changes' }).click();
   await expect(editor.getByLabel('Role')).toHaveAttribute(
     'aria-invalid',
@@ -233,8 +240,8 @@ test('an admin can create, edit, deactivate, and reactivate a user account', asy
   await expect(create).toBeFocused();
 
   await filters.getByLabel('Search by name or email').fill(email);
-  await filters.getByLabel('Role', { exact: true }).selectOption('MEMBER');
-  await filters.getByLabel('Status', { exact: true }).selectOption('ACTIVE');
+  await chooseOption(filters.getByLabel('Role', { exact: true }), 'Member');
+  await chooseOption(filters.getByLabel('Status', { exact: true }), 'Active');
   await filters.getByRole('button', { name: 'Apply filters' }).click();
   await expect(page.getByText('1 account', { exact: true })).toBeVisible();
   await page.getByRole('button', { name: `Edit ${name}` }).click();
@@ -310,21 +317,27 @@ test('an admin can create, edit, deactivate, and reactivate a user account', asy
   });
   await expect(page.getByText('No accounts match your filters.')).toBeVisible();
 
-  await filters.getByLabel('Status', { exact: true }).selectOption('INACTIVE');
+  await chooseOption(filters.getByLabel('Status', { exact: true }), 'Inactive');
   await filters.getByRole('button', { name: 'Apply filters' }).click();
   await page.getByRole('button', { name: `Edit ${updatedName}` }).click();
-  await editor.getByLabel('Role').selectOption('ADMIN');
+  await chooseOption(editor.getByLabel('Role'), 'Administrator');
   await editor.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('No accounts match your filters.')).toBeVisible();
-  await filters.getByLabel('Role', { exact: true }).selectOption('ADMIN');
+  await chooseOption(
+    filters.getByLabel('Role', { exact: true }),
+    'Administrator',
+  );
   await filters.getByRole('button', { name: 'Apply filters' }).click();
   await page.getByRole('button', { name: `Edit ${updatedName}` }).click();
-  await expect(editor.getByLabel('Role')).toHaveValue('ADMIN');
-  await editor.getByLabel('Role').selectOption('MEMBER');
+  await expect(editor.getByLabel('Role')).toHaveText('Administrator');
+  await chooseOption(editor.getByLabel('Role'), 'Member');
   await editor.getByRole('button', { name: 'Save changes' }).click();
   await expect(page.getByText('No accounts match your filters.')).toBeVisible();
 
   await filters.getByRole('button', { name: 'Clear filters' }).click();
+  await expect(
+    filters.getByRole('button', { name: 'Clear filters' }),
+  ).toBeDisabled();
   await page.getByRole('button', { name: `Activate ${updatedName}` }).click();
   await confirmation.getByRole('button', { name: 'Activate account' }).click();
   await expect(page.getByText('Account activated.')).toBeVisible();

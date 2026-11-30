@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 
 import '@fontsource/be-vietnam-pro/latin-400';
@@ -20,6 +20,8 @@ import '@fontsource/noto-sans/vietnamese-700';
 
 import '@/app/globals';
 
+export const viewport: Viewport = { colorScheme: 'light' };
+
 export const metadata: Metadata = {
   title: 'Calendo | Meeting room booking',
   description: 'Your shared workspace for meeting rooms and schedules.',
@@ -30,7 +32,7 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" className="light">
       <body>
         <a className="skip-link" href="#main-content">
           Skip to content

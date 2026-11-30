@@ -11,13 +11,13 @@ const buttonVariants = cva(
         default:
           'border-primary-active bg-primary-active text-primary-foreground enabled:hover:bg-[color-mix(in_oklch,var(--primary-active),var(--foreground)_12%)] disabled:border-primary-disabled disabled:bg-primary-disabled disabled:text-body',
         outline:
-          'border-foreground bg-background hover:bg-secondary aria-expanded:bg-secondary disabled:opacity-50 disabled:hover:bg-background',
+          'border-border bg-background hover:border-foreground/40 hover:bg-muted aria-expanded:bg-secondary disabled:opacity-50 disabled:hover:bg-background',
         secondary:
-          'border-muted-foreground/60 bg-secondary text-secondary-foreground enabled:hover:border-muted-foreground enabled:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_8%)] aria-expanded:bg-secondary disabled:opacity-50',
+          'border-transparent bg-secondary text-secondary-foreground enabled:hover:border-muted-foreground enabled:hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_8%)] aria-expanded:bg-secondary disabled:opacity-50',
         ghost:
           'hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50',
         destructive:
-          'border-destructive/55 bg-destructive/10 text-destructive enabled:hover:border-destructive/75 enabled:hover:bg-destructive/15 enabled:hover:text-destructive-hover focus-visible:border-destructive focus-visible:ring-destructive/20 disabled:opacity-50',
+          'border-destructive/55 bg-destructive/10 text-destructive enabled:hover:border-destructive/75 enabled:hover:bg-destructive/15 enabled:hover:text-destructive-hover focus-visible:border-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40 disabled:opacity-50',
         link: 'text-primary underline-offset-4 hover:underline',
       },
       size: {

@@ -16,24 +16,21 @@ export function MyBookings() {
 
   return (
     <div className="grid gap-6">
-      <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <h1 ref={heading} tabIndex={-1} className="page-title">
-          My bookings
-        </h1>
+      <header className="page-intro">
+        <div>
+          <h1 ref={heading} tabIndex={-1} className="page-title">
+            My bookings
+          </h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Your meetings, from the next catch-up to the last one.
+          </p>
+        </div>
         <p className="text-sm text-muted-foreground">Vietnam time (UTC+7)</p>
       </header>
       <Tabs defaultValue="UPCOMING" className="min-w-0 gap-6">
-        <TabsList
-          variant="line"
-          aria-label="Booking history"
-          className="min-h-11 max-w-full"
-        >
+        <TabsList variant="line" aria-label="Booking history">
           {views.map(({ value, label }) => (
-            <TabsTrigger
-              key={value}
-              value={value}
-              className="min-h-11 px-3 sm:px-4"
-            >
+            <TabsTrigger key={value} value={value}>
               {label}
             </TabsTrigger>
           ))}

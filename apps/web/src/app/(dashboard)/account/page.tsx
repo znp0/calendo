@@ -9,7 +9,14 @@ export const metadata: Metadata = { title: 'Account | Calendo' };
 export default function AccountPage() {
   return (
     <div className="grid max-w-5xl gap-8">
-      <h1 className="page-title">Account</h1>
+      <header className="page-intro">
+        <div>
+          <h1 className="page-title">Account</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Your workspace profile and sign-in settings.
+          </p>
+        </div>
+      </header>
       <div className="grid items-start gap-6 min-[744px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <AccountProfile />
         <Card>

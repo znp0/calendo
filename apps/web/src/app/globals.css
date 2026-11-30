@@ -1,7 +1,10 @@
 @import 'tailwindcss';
 @import 'shadcn/tailwind.css';
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
+  color-scheme: only light;
   --background: #ffffff;
   --foreground: #222222;
   --primary: #ff385c;
@@ -22,7 +25,7 @@
   --status-active: #dcfce7;
   --status-active-border: #86efac;
   --status-active-foreground: #166534;
-  --ring: #222222;
+  --ring: #929292;
   --radius: 0.5rem;
 }
 
@@ -92,14 +95,14 @@
   }
 
   .form-control:focus {
-    border-color: var(--primary);
-    outline: 2px solid var(--primary);
-    outline-offset: -2px;
+    border-color: var(--muted-foreground);
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 
   .form-control[aria-invalid='true'] {
-    border-color: var(--destructive);
-    outline-color: var(--destructive);
+    border-color: var(--primary-active);
+    outline-color: var(--primary-active);
   }
 
   .form-control:disabled {
@@ -117,6 +120,7 @@
   .page-title {
     font-size: 1.75rem;
     font-weight: 700;
+    letter-spacing: -0.035em;
     line-height: 1.43;
   }
 
@@ -135,5 +139,27 @@
 
   .skip-link:focus {
     transform: translateY(0);
+  }
+}
+
+@layer components {
+  .page-intro {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--hairline-soft);
+  }
+}
+
+@supports (corner-shape: squircle) {
+  * {
+    corner-shape: squircle;
+  }
+
+  .rounded-full {
+    corner-shape: round;
   }
 }

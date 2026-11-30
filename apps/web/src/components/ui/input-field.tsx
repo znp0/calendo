@@ -16,6 +16,7 @@ interface InputFieldProps extends ComponentProps<typeof Input> {
   error?: string;
   description?: string;
   hideLabel?: boolean;
+  fieldClassName?: string;
 }
 
 export function InputField({
@@ -23,6 +24,7 @@ export function InputField({
   error,
   description,
   hideLabel,
+  fieldClassName,
   ...input
 }: InputFieldProps) {
   const id = useId();
@@ -33,7 +35,7 @@ export function InputField({
     [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <Field data-invalid={Boolean(error)}>
+    <Field data-invalid={Boolean(error)} className={fieldClassName}>
       <FieldLabel htmlFor={id} className={hideLabel ? 'sr-only' : undefined}>
         {label}
       </FieldLabel>

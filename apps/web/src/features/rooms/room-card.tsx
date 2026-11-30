@@ -1,6 +1,5 @@
 import ArrowRight01Icon from '@hugeicons/core-free-icons/ArrowRight01Icon';
 import Location01Icon from '@hugeicons/core-free-icons/Location01Icon';
-import UserMultiple02Icon from '@hugeicons/core-free-icons/UserMultiple02Icon';
 import { HugeiconsIcon } from '@hugeicons/react';
 import Link from 'next/link';
 
@@ -32,47 +31,43 @@ export function RoomCard({
 
   return (
     <Card className="h-full min-w-0">
-      <CardHeader className="flex flex-wrap items-start justify-between gap-2">
-        <CardTitle className="min-w-0 wrap-anywhere">
-          <h2>{room.name}</h2>
+      <CardHeader>
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+          <p className="flex min-w-0 items-center gap-1.5 text-sm text-muted-foreground">
+            <HugeiconsIcon
+              icon={Location01Icon}
+              className="size-4 shrink-0"
+              aria-hidden="true"
+            />
+            <span className="wrap-anywhere">{room.location}</span>
+          </p>
+          <RoomStatus status={room.status} />
+        </div>
+        <CardTitle>
+          <h2 className="wrap-anywhere">{room.name}</h2>
         </CardTitle>
-        <RoomStatus status={room.status} />
       </CardHeader>
-      <CardContent className="grid gap-4">
-        {availableForRequestedTime && (
-          <Badge variant="outline">Available for selected time</Badge>
-        )}
-        <dl className="flex flex-wrap gap-x-4 gap-y-2 text-body">
-          <div className="min-w-0">
-            <dt className="sr-only">Floor</dt>
-            <dd className="flex items-start gap-1.5 wrap-anywhere">
-              <HugeiconsIcon
-                icon={Location01Icon}
-                className="mt-0.5 size-4 shrink-0"
-                aria-hidden="true"
-              />
-              <span>{room.location}</span>
-            </dd>
-          </div>
-          <div>
+      <CardContent className="grid gap-5">
+        <dl>
+          <div className="flex items-baseline gap-2">
             <dt className="sr-only">Capacity</dt>
-            <dd className="flex items-start gap-1.5 tabular-nums">
-              <HugeiconsIcon
-                icon={UserMultiple02Icon}
-                className="mt-0.5 size-4 shrink-0"
-                aria-hidden="true"
-              />
-              <span>
-                {numbers.format(room.capacity)}{' '}
+            <dd className="flex items-baseline gap-2">
+              <span className="text-[1.75rem] leading-none font-semibold tracking-tight tabular-nums">
+                {numbers.format(room.capacity)}
+              </span>
+              <span className="text-sm text-muted-foreground">
                 {room.capacity === 1 ? 'seat' : 'seats'}
               </span>
             </dd>
           </div>
         </dl>
-        {room.amenities.length > 0 && (
+        {availableForRequestedTime && (
+          <Badge variant="active">Available for selected time</Badge>
+        )}
+        {room.amenities.length > 0 ? (
           <ul
             aria-label="Amenities"
-            className="flex flex-wrap gap-1.5 wrap-anywhere"
+            className="flex flex-wrap gap-2 wrap-anywhere"
           >
             {room.amenities
               .slice(0, amenityPreviewSize)
@@ -92,12 +87,14 @@ export function RoomCard({
               </li>
             )}
           </ul>
+        ) : (
+          <p className="text-sm text-muted-foreground">No amenities listed.</p>
         )}
       </CardContent>
-      <CardFooter className="mt-auto">
+      <CardFooter className="mt-auto justify-end">
         <Link
           href={href}
-          className={buttonVariants({ variant: 'outline', size: 'sm' })}
+          className={buttonVariants({ variant: 'ghost', size: 'sm' })}
           aria-label={`View details for ${room.name}`}
         >
           View details

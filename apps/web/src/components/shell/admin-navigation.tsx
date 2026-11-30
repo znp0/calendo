@@ -3,7 +3,10 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { cn } from '@/lib/utils';
+import {
+  sectionTabClassName,
+  sectionTabListClassName,
+} from '@/components/ui/section-tab-styles';
 
 const links = [
   { href: '/admin', label: 'Users' },
@@ -17,7 +20,7 @@ export function AdminNavigation() {
   return (
     <nav
       aria-label="Administration sections"
-      className="flex flex-wrap gap-x-5 border-b border-border"
+      className={sectionTabListClassName}
     >
       {links.map(({ href, label }) => {
         const current = path === href;
@@ -27,12 +30,7 @@ export function AdminNavigation() {
             key={href}
             href={href}
             aria-current={current ? 'page' : undefined}
-            className={cn(
-              'flex min-h-11 items-center border-b-2 px-1 text-sm font-semibold hover:text-foreground focus-visible:outline-offset-[-3px]',
-              current
-                ? 'border-foreground text-foreground'
-                : 'border-transparent text-muted-foreground',
-            )}
+            className={sectionTabClassName}
           >
             {label}
           </Link>

@@ -181,7 +181,11 @@ function BookingSummary({
 }) {
   const titleId = useId();
   return (
-    <Card role="article" aria-labelledby={titleId} className="gap-3">
+    <Card
+      role="article"
+      aria-labelledby={titleId}
+      className="gap-4 border-l-[3px] border-l-primary-disabled"
+    >
       <CardHeader>
         <CardTitle>
           <h2 id={titleId} className="wrap-anywhere font-semibold">

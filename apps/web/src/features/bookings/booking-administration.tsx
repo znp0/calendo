@@ -39,7 +39,7 @@ function OrganizationBookings() {
         </h2>
         <p className="text-sm text-muted-foreground">Vietnam time (UTC+7)</p>
       </header>
-      <BookingFilterForm onApply={setFilters} />
+      <BookingFilterForm filters={filters} onApply={setFilters} />
       <BookingList
         key={JSON.stringify([
           filters.view,

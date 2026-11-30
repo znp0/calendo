@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useId } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -20,10 +20,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { InputField } from '@/components/ui/input-field';
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@/components/ui/native-select';
+import { SelectField } from '@/components/ui/select-field';
 import { FormError, getFormError } from '@/features/account/form-error';
 import {
   BOOKING_FIELDS,
@@ -90,6 +87,7 @@ export function BookingEditor({
   const precision = precise ? 'millisecond' : 'minute';
   const {
     register,
+    control,
     handleSubmit,
     setError,
     formState: { errors, isSubmitting },
@@ -225,27 +223,35 @@ export function BookingEditor({
               data-disabled={isSubmitting}
             >
               <FieldLabel htmlFor={roomFieldId}>Room</FieldLabel>
-              <NativeSelect
-                {...register('roomId')}
-                id={roomFieldId}
-                className="w-full"
-                aria-invalid={Boolean(errors.roomId)}
-                aria-describedby={errors.roomId ? roomErrorId : undefined}
-                disabled={isSubmitting}
-                defaultValue={booking.roomId}
-              >
-                <NativeSelectOption value={booking.roomId}>
-                  {booking.room.name} · {booking.room.location}{' '}
-                  {inactiveCurrentRoom ? '(current, inactive)' : '(current)'}
-                </NativeSelectOption>
-                {rooms.data
-                  ?.filter(({ id }) => id !== booking.roomId)
-                  .map((room) => (
-                    <NativeSelectOption key={room.id} value={room.id}>
-                      {room.name} · {room.location}
-                    </NativeSelectOption>
-                  ))}
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="roomId"
+                render={({ field }) => (
+                  <SelectField
+                    name={field.name}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    onBlur={field.onBlur}
+                    ref={field.ref}
+                    id={roomFieldId}
+                    aria-invalid={Boolean(errors.roomId)}
+                    aria-describedby={errors.roomId ? roomErrorId : undefined}
+                    disabled={isSubmitting}
+                    options={[
+                      {
+                        value: booking.roomId,
+                        label: `${booking.room.name} · ${booking.room.location} ${inactiveCurrentRoom ? '(current, inactive)' : '(current)'}`,
+                      },
+                      ...(rooms.data ?? [])
+                        .filter(({ id }) => id !== booking.roomId)
+                        .map((room) => ({
+                          value: room.id,
+                          label: `${room.name} · ${room.location}`,
+                        })),
+                    ]}
+                  />
+                )}
+              />
               {errors.roomId && (
                 <FieldError id={roomErrorId}>
                   {errors.roomId.message}

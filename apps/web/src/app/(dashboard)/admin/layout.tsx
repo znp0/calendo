@@ -18,7 +18,14 @@ async function AdminContent({ children }: { children: ReactNode }) {
 
   return (
     <div className="grid gap-6">
-      <h1 className="page-title">Administration</h1>
+      <header className="page-intro">
+        <div>
+          <h1 className="page-title">Administration</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Manage the people, rooms, and meetings in your workspace.
+          </p>
+        </div>
+      </header>
       <AdminNavigation />
       {children}
     </div>

@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test';
 
+import { chooseOption } from './support/select';
+import { openRoomFilters } from './support/room-filters';
+
 import {
   csrfHeaders,
   openMainNavigation,
@@ -39,9 +42,10 @@ test('a member recovers from stale room availability and immediately sees their 
     await nav.getByRole('link', { name: 'Rooms' }).click();
     const search = page.getByRole('search', { name: 'Find meeting rooms' });
     await search.getByLabel('Room name').fill(roomName);
-    await search.getByLabel('Start date and time').fill(`${firstDay}T23:00`);
-    await search.getByLabel('End date and time').fill(`${nextDay}T00:15`);
-    await search.getByRole('button', { name: 'Search rooms' }).click();
+    const filters = isMobile ? await openRoomFilters(page, true) : search;
+    await filters.getByLabel('Start date and time').fill(`${firstDay}T23:00`);
+    await filters.getByLabel('End date and time').fill(`${nextDay}T00:15`);
+    await filters.getByRole('button', { name: 'Search rooms' }).click();
     const results = page.getByRole('list', { name: 'Meeting rooms' });
     await expect(
       results.getByText('Available for selected time'),
@@ -130,7 +134,7 @@ test('a member recovers from stale room availability and immediately sees their 
     const calendarDate = calendar.getByLabel('Go to date');
     const view = calendar.getByLabel('Calendar view');
     await expect(calendarDate).toHaveValue(firstDay);
-    await expect(view).toHaveValue('day');
+    await expect(view).toContainText('Day');
     const grid = calendar.getByRole('region', { name: 'Calendar time grid' });
     const bookings = isMobile
       ? calendar.getByRole('list', { name: 'Bookings' })
@@ -150,7 +154,7 @@ test('a member recovers from stale room availability and immediately sees their 
     await calendar.getByRole('button', { name: 'Next day' }).click();
     await expect(calendarDate).toHaveValue(nextDay);
     await expect(entry).toHaveCount(1);
-    await view.selectOption('week');
+    await chooseOption(view, 'Week');
     if (isMobile) {
       await calendar.getByRole('button', { name: 'Show time grid' }).click();
     }
@@ -224,13 +228,13 @@ test('a member can move and cancel their booking, with conflicts and unauthorize
 
   await test.step('keep the original reservation after a conflicting move and save a new time', async () => {
     await editor.getByLabel('Meeting title').fill(editedTitle);
-    await roomField.selectOption(destination.id);
+    await chooseOption(roomField, new RegExp(destination.name));
     await save.click();
     await expect(editor.getByRole('alert')).toContainText(
       'This room is already booked for part of that time. Choose another room or time.',
     );
     await expect(editor.getByLabel('Meeting title')).toHaveValue(editedTitle);
-    await expect(roomField).toHaveValue(destination.id);
+    await expect(roomField).toContainText(destination.name);
 
     const response = await page.request.get('/api/v1/bookings', {
       params: { roomId: original.id },

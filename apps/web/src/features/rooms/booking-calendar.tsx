@@ -26,10 +26,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { InputField } from '@/components/ui/input-field';
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@/components/ui/native-select';
+import { SelectField } from '@/components/ui/select-field';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FormError, getFormError } from '@/features/account/form-error';
 import { RoomBookingForm } from '@/features/bookings/room-booking-form';
@@ -201,7 +198,7 @@ export function BookingCalendar({
             </div>
           )}
           <div
-            className="flex flex-wrap items-center gap-2"
+            className="flex flex-wrap items-center gap-2 rounded-sm bg-muted p-3"
             role="group"
             aria-label="Calendar controls"
           >
@@ -238,17 +235,19 @@ export function BookingCalendar({
             >
               Today
             </Button>
-            <NativeSelect
+            <SelectField
               aria-label="Calendar view"
               size="sm"
+              className="w-auto"
               value={view}
-              onChange={(event) =>
-                setView(event.target.value === 'week' ? 'week' : 'day')
+              onValueChange={(value) =>
+                setView(value === 'week' ? 'week' : 'day')
               }
-            >
-              <NativeSelectOption value="day">Day</NativeSelectOption>
-              <NativeSelectOption value="week">Week</NativeSelectOption>
-            </NativeSelect>
+              options={[
+                { value: 'day', label: 'Day' },
+                { value: 'week', label: 'Week' },
+              ]}
+            />
             <div className="w-full min-[560px]:w-auto">
               <InputField
                 type="date"

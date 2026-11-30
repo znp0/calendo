@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useId } from 'react';
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { Button } from '@/components/ui/button';
@@ -19,10 +19,7 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { InputField } from '@/components/ui/input-field';
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@/components/ui/native-select';
+import { SelectField } from '@/components/ui/select-field';
 import { FormError, getFormError } from '@/features/account/form-error';
 import {
   newPasswordSchema,
@@ -87,6 +84,7 @@ export function UserAccountDialog({
   const { endSession } = useSession();
   const {
     register,
+    control,
     handleSubmit,
     setError,
     clearErrors,
@@ -226,20 +224,28 @@ export function UserAccountDialog({
             />
             <Field data-invalid={Boolean(errors.role)}>
               <FieldLabel htmlFor={`${id}-role`}>Role</FieldLabel>
-              <NativeSelect
-                {...register('role')}
-                className="w-full"
-                id={`${id}-role`}
-                disabled={isSubmitting}
-                aria-invalid={Boolean(errors.role)}
-                aria-describedby={errors.role ? `${id}-role-error` : undefined}
-              >
-                {Object.entries(USER_ROLE_LABELS).map(([value, label]) => (
-                  <NativeSelectOption key={value} value={value}>
-                    {label}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
+              <Controller
+                control={control}
+                name="role"
+                render={({ field }) => (
+                  <SelectField
+                    name={field.name}
+                    value={field.value}
+                    onValueChange={field.onChange}
+                    onBlur={field.onBlur}
+                    ref={field.ref}
+                    id={`${id}-role`}
+                    disabled={isSubmitting}
+                    aria-invalid={Boolean(errors.role)}
+                    aria-describedby={
+                      errors.role ? `${id}-role-error` : undefined
+                    }
+                    options={Object.entries(USER_ROLE_LABELS).map(
+                      ([value, label]) => ({ value, label }),
+                    )}
+                  />
+                )}
+              />
               {errors.role && (
                 <FieldError id={`${id}-role-error`}>
                   {errors.role.message}

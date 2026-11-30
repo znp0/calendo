@@ -42,14 +42,24 @@ async function ProtectedShell({ children }: { children: ReactNode }) {
       user={session.user}
     >
       <AppFrame>
-        <DashboardHeader />
-        <main
-          id="main-content"
-          tabIndex={-1}
-          className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 sm:py-12"
-        >
-          {children}
-        </main>
+        <div className="flex flex-1 flex-col min-[960px]:pl-60">
+          <DashboardHeader />
+          <div className="min-w-0 flex-1">
+            <div className="hidden min-h-20 items-center justify-between gap-4 border-b border-border px-8 text-sm min-[960px]:flex">
+              <span className="font-medium">Meeting workspace</span>
+              <span className="text-muted-foreground">
+                Vietnam time · UTC+7
+              </span>
+            </div>
+            <main
+              id="main-content"
+              tabIndex={-1}
+              className="mx-auto w-full min-w-0 max-w-7xl px-4 py-8 sm:px-8 sm:py-10 min-[1440px]:px-12"
+            >
+              {children}
+            </main>
+          </div>
+        </div>
       </AppFrame>
     </SessionProvider>
   );

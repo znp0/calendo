@@ -29,3 +29,8 @@
   border-radius: 4px;
   cursor: pointer;
 }
+
+.room-calendar-grid .room-calendar-booking {
+  border-left: 3px solid var(--primary-active);
+  padding: 4px 6px;
+}

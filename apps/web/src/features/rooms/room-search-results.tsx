@@ -14,6 +14,7 @@ import {
 } from '@/components/ui/empty';
 import { Skeleton } from '@/components/ui/skeleton';
 import { FormError, getFormError } from '@/features/account/form-error';
+import { RoomAppliedFilters } from '@/features/rooms/room-applied-filters';
 import { RoomCard } from '@/features/rooms/room-card';
 import { RoomSearchForm } from '@/features/rooms/room-search-form';
 import {
@@ -32,7 +33,7 @@ import { formatScheduleRange } from '@/lib/schedule-time';
 const PAGE_SIZE = 12;
 const numberFormat = new Intl.NumberFormat('en');
 const grid =
-  'grid grid-cols-1 gap-4 min-[744px]:grid-cols-2 min-[1128px]:grid-cols-3';
+  'grid grid-cols-1 gap-5 min-[744px]:grid-cols-2 min-[1280px]:grid-cols-3';
 
 export function RoomResultsLoading() {
   return (
@@ -58,8 +59,9 @@ export function RoomSearchResults() {
     : true;
 
   return (
-    <>
+    <div className="grid min-w-0 items-start gap-6">
       <RoomSearchForm values={values} hasFilters={hasFilters || page > 1} />
+      {result.success && <RoomAppliedFilters filters={result.data} />}
       {result.success ? (
         <RoomResults
           filters={result.data}
@@ -69,7 +71,7 @@ export function RoomSearchResults() {
       ) : (
         <FormError message={result.error.issues[0]?.message} />
       )}
-    </>
+    </div>
   );
 }
 

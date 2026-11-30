@@ -221,17 +221,21 @@ describe('My bookings', () => {
     const editor = within(
       await screen.findByRole('dialog', { name: 'Edit booking' }),
     );
-    await editor.findByRole('option', { name: /Phòng họp Bến Thành/u });
     const title = editor.getByLabelText('Meeting title');
     const room = editor.getByLabelText('Room');
     const startsAt = editor.getByLabelText('Start date and time');
     const endsAt = editor.getByLabelText('End date and time');
-    expect(room).toHaveValue(currentRoom.id);
+    expect(room).toHaveTextContent(currentRoom.name);
     expect(startsAt).toHaveValue('2099-05-13T23:30');
     expect(endsAt).toHaveValue('2099-05-14T00:30');
 
     fireEvent.change(title, { target: { value: edited.title } });
-    fireEvent.change(room, { target: { value: otherRoom.id } });
+    fireEvent.click(room);
+    const option = await screen.findByRole('option', {
+      name: /Phòng họp Bến Thành/u,
+    });
+    fireEvent.pointerDown(option);
+    fireEvent.click(option);
     fireEvent.change(startsAt, { target: { value: '2099-05-14T23:15' } });
     fireEvent.change(endsAt, { target: { value: '2099-05-15T00:45' } });
     fireEvent.click(editor.getByRole('button', { name: 'Save changes' }));
@@ -239,7 +243,7 @@ describe('My bookings', () => {
       await editor.findByText(/Choose another room or time/u),
     ).toBeVisible();
     expect(title).toHaveValue(edited.title);
-    expect(room).toHaveValue(otherRoom.id);
+    expect(room).toHaveTextContent(otherRoom.name);
     expect(startsAt).toHaveValue('2099-05-14T23:15');
     expect(endsAt).toHaveValue('2099-05-15T00:45');
     expect(updateBooking).toHaveBeenCalledWith(upcoming.id, {
@@ -288,9 +292,11 @@ describe('My bookings', () => {
     const editor = within(
       await screen.findByRole('dialog', { name: 'Edit booking' }),
     );
-    expect(
-      await editor.findByRole('option', { name: /current, inactive/u }),
-    ).toBeVisible();
+    await waitFor(() =>
+      expect(editor.getByLabelText('Room')).toHaveTextContent(
+        '(current, inactive)',
+      ),
+    );
     fireEvent.change(editor.getByLabelText('Meeting title'), {
       target: { value: 'Weekly planning' },
     });

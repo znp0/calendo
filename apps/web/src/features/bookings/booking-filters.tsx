@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId } from 'react';
 import type { SubmitEvent } from 'react';
 
+import { FilterActions } from '@/components/forms/filter-actions';
 import { Button } from '@/components/ui/button';
 import {
   Field,
@@ -9,10 +10,7 @@ import {
   FieldGroup,
   FieldLabel,
 } from '@/components/ui/field';
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from '@/components/ui/native-select';
+import { SelectField } from '@/components/ui/select-field';
 import {
   fetchUsers,
   USER_LIST_QUERY_KEY,
@@ -29,11 +27,15 @@ const views = [
 ] as const;
 
 export function BookingFilterForm({
+  filters,
   onApply,
 }: {
+  filters: BookingFilters;
   onApply: (filters: BookingFilters) => void;
 }) {
   const viewId = useId();
+  const hasFilters =
+    filters.view !== 'ALL' || Boolean(filters.roomId || filters.organizerId);
   const organizers = useQuery({
     queryKey: [...USER_LIST_QUERY_KEY, 'booking-options'],
     queryFn: ({ signal }) =>
@@ -83,7 +85,7 @@ export function BookingFilterForm({
       onSubmit={apply}
       onReset={() => onApply({ view: 'ALL' })}
     >
-      <FieldGroup className="min-[744px]:grid min-[744px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.65fr)] min-[744px]:items-start min-[1128px]:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,0.65fr)_auto]">
+      <FieldGroup className="min-[744px]:grid min-[744px]:grid-cols-3 min-[744px]:items-start">
         <BookingFilterSelect
           label="Organizer"
           name="organizerId"
@@ -100,22 +102,9 @@ export function BookingFilterForm({
         />
         <Field>
           <FieldLabel htmlFor={viewId}>Booking view</FieldLabel>
-          <NativeSelect id={viewId} name="view" className="w-full">
-            {views.map(({ value, label }) => (
-              <NativeSelectOption key={value} value={value}>
-                {label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+          <SelectField id={viewId} name="view" options={[...views]} />
         </Field>
-        <div className="flex min-h-14 flex-wrap items-center gap-2 min-[744px]:col-span-full min-[1128px]:col-span-1 min-[1128px]:pt-7">
-          <Button type="submit" variant="outline">
-            Apply filters
-          </Button>
-          <Button type="reset" variant="secondary" size="sm">
-            Clear filters
-          </Button>
-        </div>
+        <FilterActions hasFilters={hasFilters} />
       </FieldGroup>
     </form>
   );
@@ -146,22 +135,21 @@ function BookingFilterSelect({
   return (
     <Field>
       <FieldLabel htmlFor={id}>{label}</FieldLabel>
-      <NativeSelect
+      <SelectField
         id={id}
         name={name}
-        className="w-full"
         disabled={!query.data}
         aria-describedby={
           query.isPending || query.isError ? descriptionId : undefined
         }
-      >
-        <NativeSelectOption value="">{allLabel}</NativeSelectOption>
-        {query.data?.map((option) => (
-          <NativeSelectOption key={option.id} value={option.id}>
-            {option.label}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+        options={[
+          { value: '', label: allLabel },
+          ...(query.data ?? []).map((option) => ({
+            value: option.id,
+            label: option.label,
+          })),
+        ]}
+      />
       {query.isPending && (
         <FieldDescription id={descriptionId} role="status">
           Loading {resource}…

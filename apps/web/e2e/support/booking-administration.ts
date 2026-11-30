@@ -1,6 +1,8 @@
 import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 
+import { chooseOption } from './select';
+
 export async function exerciseBookingAdministration(
   page: Page,
   isMobile: boolean,
@@ -22,6 +24,9 @@ export async function exerciseBookingAdministration(
   await page.getByRole('link', { name: 'All bookings', exact: true }).click();
   const section = page.getByRole('region', { name: 'All bookings' });
   const filters = section.getByRole('search', { name: 'Filter bookings' });
+  await expect(
+    filters.getByRole('button', { name: 'Clear filters' }),
+  ).toBeDisabled();
   const list = section.getByRole(isMobile ? 'list' : 'table', {
     name: 'Organization bookings',
   });
@@ -34,20 +39,16 @@ export async function exerciseBookingAdministration(
   );
   await section.getByRole('button', { name: 'Try again' }).click();
   await expect(list).toBeVisible();
-  await filters.getByLabel('Organizer').selectOption({ label: organizer });
-  await filters
-    .getByLabel('Room', { exact: true })
-    .selectOption({ label: oldRoom });
-  await filters.getByLabel('Booking view').selectOption('PAST');
+  await chooseOption(filters.getByLabel('Organizer'), organizer);
+  await chooseOption(filters.getByLabel('Room', { exact: true }), oldRoom);
+  await chooseOption(filters.getByLabel('Booking view'), 'Past');
   await apply.click();
   await expect(record(pastTitle)).toBeVisible();
   await expect(record(pastTitle).getByRole('button')).toHaveCount(0);
   await expect(record(title)).toHaveCount(0);
 
-  await filters
-    .getByLabel('Room', { exact: true })
-    .selectOption({ label: sourceRoom });
-  await filters.getByLabel('Booking view').selectOption('UPCOMING');
+  await chooseOption(filters.getByLabel('Room', { exact: true }), sourceRoom);
+  await chooseOption(filters.getByLabel('Booking view'), 'Upcoming');
   await apply.click();
   const booking = record(title);
   await expect(booking.getByText('Nguyễn An')).toBeVisible();
@@ -60,9 +61,10 @@ export async function exerciseBookingAdministration(
     /T23:30$/u,
   );
   await editor.getByLabel('Meeting title').fill(editedTitle);
-  await editor
-    .getByLabel('Room', { exact: true })
-    .selectOption({ label: destinationRoom });
+  await chooseOption(
+    editor.getByLabel('Room', { exact: true }),
+    destinationRoom,
+  );
   await editor.getByRole('button', { name: 'Save changes' }).click();
   await expect(editor).toBeHidden();
   await expect(
@@ -72,9 +74,10 @@ export async function exerciseBookingAdministration(
     section.getByText('No bookings match your filters'),
   ).toBeVisible();
 
-  await filters
-    .getByLabel('Room', { exact: true })
-    .selectOption({ label: destinationRoom });
+  await chooseOption(
+    filters.getByLabel('Room', { exact: true }),
+    destinationRoom,
+  );
   await apply.click();
   await record(editedTitle)
     .getByRole('button', { name: 'Cancel booking' })
@@ -95,16 +98,21 @@ export async function exerciseBookingAdministration(
     section.getByText('No bookings match your filters'),
   ).toBeVisible();
 
-  await filters.getByLabel('Booking view').selectOption('CANCELLED');
+  await chooseOption(filters.getByLabel('Booking view'), 'Cancelled');
   await apply.click();
   await expect(
     record(editedTitle).getByText('Cancelled', { exact: true }),
   ).toBeVisible();
   await expect(record(editedTitle).getByRole('button')).toHaveCount(0);
   await filters.getByRole('button', { name: 'Clear filters' }).click();
-  await expect(filters.getByLabel('Booking view')).toHaveValue('ALL');
-  await expect(filters.getByLabel('Organizer')).toHaveValue('');
-  await expect(filters.getByLabel('Room', { exact: true })).toHaveValue('');
+  await expect(
+    filters.getByRole('button', { name: 'Clear filters' }),
+  ).toBeDisabled();
+  await expect(filters.getByLabel('Booking view')).toHaveText('All bookings');
+  await expect(filters.getByLabel('Organizer')).toHaveText('All organizers');
+  await expect(filters.getByLabel('Room', { exact: true })).toHaveText(
+    'All rooms',
+  );
   await expect(list).toBeVisible();
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth),

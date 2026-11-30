@@ -37,9 +37,26 @@ async function LoginContent({ searchParams }: LoginPageProps) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="grid flex-1 place-items-center px-4 py-8 sm:px-6 sm:py-16"
+        className="mx-auto grid w-full max-w-6xl flex-1 items-center gap-12 px-4 py-10 sm:px-8 sm:py-16 min-[960px]:grid-cols-2 min-[960px]:gap-20"
       >
-        <Card className="w-full max-w-md">
+        <section
+          className="hidden min-[960px]:grid min-[960px]:gap-8"
+          aria-labelledby="welcome-heading"
+        >
+          <div>
+            <h2
+              id="welcome-heading"
+              className="max-w-md text-4xl leading-tight font-semibold tracking-tight"
+            >
+              Meeting room booking
+            </h2>
+            <p className="mt-5 max-w-sm text-base leading-7 text-muted-foreground">
+              Check room availability, book a meeting, and manage your
+              reservations.
+            </p>
+          </div>
+        </section>
+        <Card className="w-full max-w-md justify-self-center">
           <CardHeader>
             <h1 className="page-title">Sign in</h1>
             <p className="text-body">Use your work email to access Calendo.</p>
