@@ -29,3 +29,14 @@ pnpm --filter @calendo/api bootstrap:admin
 ```
 
 Rerunning the command leaves existing accounts intact.
+
+## Production containers
+
+Copy `.env.production.example` to `.env.production` and replace the placeholders. Point the hostname at the server; allow ports 80 and 443. For private hostnames, set `TLS_ISSUER=internal` and trust Caddy's root CA on client devices.
+
+```sh
+docker compose --env-file .env.production -f compose.production.yaml up -d --build --wait
+docker compose --env-file .env.production -f compose.production.yaml exec api node dist/modules/admin/bootstrap-admin.js
+```
+
+Only Caddy publishes ports. Startup waits for database health, successful migrations, and application health. PostgreSQL data and Caddy certificates use named volumes; retain them when recreating containers.

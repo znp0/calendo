@@ -1,8 +1,12 @@
+import path from 'node:path';
+
 import type { NextConfig } from 'next';
 
 import { apiProxyOrigin } from './src/lib/api/origin';
 
 const nextConfig: NextConfig = {
+  output: 'standalone',
+  outputFileTracingRoot: path.resolve(import.meta.dirname, '../..'),
   poweredByHeader: false,
   reactStrictMode: true,
   cacheComponents: true,

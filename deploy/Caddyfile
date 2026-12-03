@@ -1,0 +1,18 @@
+{$CALENDO_DOMAIN} {
+	tls {
+		issuer {$TLS_ISSUER:acme}
+	}
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	@api path /api /api/*
+	handle @api {
+		reverse_proxy api:3001
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}
+
+http://:8080 {
+	respond /health "ok" 200
+}
