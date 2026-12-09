@@ -1,0 +1,17 @@
+{
+  "extends": "@calendo/typescript-config/nextjs.json",
+  "compilerOptions": {
+    "paths": {
+      "@/app/globals": ["./src/app/globals.css"],
+      "@/*": ["./src/*"]
+    }
+  },
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    "**/*.mts",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}

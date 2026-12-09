@@ -11,7 +11,7 @@
         "!.next/cache/**",
         "public/fonts/licenses/**"
       ],
-      "env": ["API_PROXY_ORIGIN"],
+      "env": ["API_PROXY_ORIGIN", "NEXT_PUBLIC_CALENDO_URL"],
       "passThroughEnv": ["NEXT_TELEMETRY_DISABLED"]
     },
     "dev": {
@@ -26,6 +26,7 @@
         "TRUST_PROXY",
         "SWAGGER_ENABLED",
         "API_PROXY_ORIGIN",
+        "NEXT_PUBLIC_CALENDO_URL",
         "NEXT_TELEMETRY_DISABLED"
       ]
     },
