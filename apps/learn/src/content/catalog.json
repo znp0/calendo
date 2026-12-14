@@ -1,0 +1,94 @@
+{
+  "modules": [
+    {
+      "slug": "linux",
+      "file": "01-linux-foundations.md",
+      "title": "Linux foundations",
+      "summary": "Meet the processes, permissions, and ports behind every running service.",
+      "topics": ["Processes", "Environment", "Ports"],
+      "outcome": "Find the process behind a symptom."
+    },
+    {
+      "slug": "docker",
+      "file": "02-docker-fundamentals.md",
+      "title": "Docker fundamentals",
+      "summary": "Build an image, follow its layers, and find out where your data really lives.",
+      "topics": ["Images", "Containers", "Volumes"],
+      "outcome": "Explain what survives a container replacement."
+    },
+    {
+      "slug": "networking",
+      "file": "03-networking.md",
+      "title": "Networking",
+      "summary": "Follow a request from your browser to the database, one connection at a time.",
+      "topics": ["DNS", "HTTP & TLS", "Networks"],
+      "outcome": "Diagnose a broken connection from the caller's perspective."
+    },
+    {
+      "slug": "compose",
+      "file": "04-compose-and-deployment.md",
+      "title": "Compose & deployment",
+      "summary": "Bring Calendo online with HTTPS, migrations, and its own persistent data.",
+      "topics": ["Compose", "HTTPS", "Readiness"],
+      "outcome": "Deploy and recreate a complete isolated installation."
+    },
+    {
+      "slug": "ci",
+      "file": "05-continuous-integration.md",
+      "title": "Continuous integration",
+      "summary": "Turn the question “does this work?” into checks you can trust.",
+      "topics": ["Workflows", "Runners", "Release gates"],
+      "outcome": "Make a broken migration or container fail a release gate."
+    },
+    {
+      "slug": "delivery",
+      "file": "06-continuous-delivery.md",
+      "title": "Continuous delivery",
+      "summary": "Publish a tested artifact, deploy its exact identity, and rehearse a rollback.",
+      "topics": ["Registries", "Digests", "Rollback"],
+      "outcome": "Deliver a known release and explain its rollback limits."
+    },
+    {
+      "slug": "recovery",
+      "file": "07-backup-and-recovery.md",
+      "title": "Backup & recovery",
+      "summary": "Go beyond making a backup file. Prove that you can get your application back.",
+      "topics": ["PostgreSQL", "Restoration", "RPO & RTO"],
+      "outcome": "Restore real records and verify the recovered application."
+    },
+    {
+      "slug": "operations",
+      "file": "08-operations-and-devops.md",
+      "title": "Operations & DevOps",
+      "summary": "Read the signals, diagnose an outage, and leave a better runbook behind.",
+      "topics": ["Observability", "Incidents", "Runbooks"],
+      "outcome": "Recover service using evidence and improve the next response."
+    }
+  ],
+  "resources": [
+    {
+      "slug": "setup",
+      "file": "README.md",
+      "title": "Set up your learning lab",
+      "summary": "Prerequisites, the common lab shell, and the full course roadmap."
+    },
+    {
+      "slug": "workbook",
+      "file": "workbook.md",
+      "title": "Workbook & verification",
+      "summary": "Assessment rubrics, release and recovery templates, and authoring checks."
+    },
+    {
+      "slug": "solutions",
+      "file": "solutions.md",
+      "title": "Hints & solutions",
+      "summary": "A nudge when you need one, with explanations of what the evidence means."
+    },
+    {
+      "slug": "capstone",
+      "file": "capstone.md",
+      "title": "Your final rehearsal",
+      "summary": "Deploy, release, diagnose, and recover Calendo using your own runbook."
+    }
+  ]
+}

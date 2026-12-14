@@ -1,0 +1,44 @@
+{
+  "name": "@calendo/learn",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/copy-font-licenses.mjs && next dev --port 3003",
+    "build": "node scripts/copy-font-licenses.mjs && next build",
+    "start": "next start --port 3003",
+    "lint": "eslint . --max-warnings 0",
+    "check-types": "next typegen && tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "content:sync": "node scripts/sync-content.mjs",
+    "content:check": "node scripts/sync-content.mjs --check"
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "@fontsource/be-vietnam-pro": "5.2.7",
+    "@fontsource/noto-sans": "5.3.0",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "lucide-react": "1.88.0",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "server-only": "0.0.1",
+    "shadcn": "4.24.1"
+  },
+  "devDependencies": {
+    "@calendo/eslint-config": "workspace:*",
+    "@calendo/typescript-config": "workspace:*",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "9.39.5",
+    "tailwindcss": "4.3.3",
+    "typescript": "6.0.3",
+    "vitest": "4.1.2"
+  }
+}

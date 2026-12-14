@@ -25,7 +25,8 @@
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "db:test:up": "docker compose -f compose.test.yaml up -d --wait",
-    "db:test:down": "docker compose -f compose.test.yaml down"
+    "db:test:down": "docker compose -f compose.test.yaml down",
+    "dev:learn": "pnpm --filter @calendo/learn dev"
   },
   "devDependencies": {
     "prettier": "3.9.6",
