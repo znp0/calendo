@@ -40,3 +40,5 @@ docker compose --env-file .env.production -f compose.production.yaml exec api no
 ```
 
 Only Caddy publishes ports. Startup waits for database health, successful migrations, and application health. PostgreSQL data and Caddy certificates use named volumes; retain them when recreating containers.
+
+Run `pnpm test:compose` to build and verify a fresh disposable production stack, including HTTPS login, booking conflicts, and persistence after container recreation. Docker is required; the check uses random local ports and removes its own containers and volumes. Failure diagnostics appear in `.artifacts/compose-smoke/`. CI's `release-readiness` check requires application tests, browser suites, API type verification, and this container check to pass.

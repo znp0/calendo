@@ -16,7 +16,7 @@ RUN pnpm install --frozen-lockfile
 FROM dependencies AS build
 ENV NEXT_TELEMETRY_DISABLED=1 API_PROXY_ORIGIN=http://api:3001
 COPY . .
-RUN pnpm build
+RUN pnpm --filter @calendo/api --filter @calendo/web build
 # Prisma Client is already compiled; packaging must not rerun generation without the CLI.
 RUN pnpm --filter api deploy --prod --ignore-scripts /production/api
 

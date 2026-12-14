@@ -3,6 +3,8 @@ name: CI
 on:
   push:
   pull_request:
+  merge_group:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -49,7 +51,7 @@ jobs:
         run: pnpm check-types
       - name: Run backend and frontend tests
         run: pnpm test
-      - name: Run isolated PostgreSQL tests
+      - name: Replay migrations and run isolated PostgreSQL tests
         run: pnpm test:integration
       - name: Build production applications
         run: pnpm build
@@ -57,8 +59,12 @@ jobs:
         run: pnpm --filter @calendo/web api:types:check
       - name: Install Chromium
         run: pnpm --filter @calendo/web exec playwright install --with-deps chromium
-      - name: Run desktop and mobile browser smoke tests
+      - name: Run complete desktop and mobile acceptance tests
         run: pnpm test:e2e
+      - name: Run presentation browser tests
+        run: pnpm --filter @calendo/presentation test:e2e
+      - name: Run learning app browser tests
+        run: pnpm --filter @calendo/learn test:e2e
       - name: Upload browser failure evidence
         if: failure()
         uses: actions/upload-artifact@v4
@@ -67,5 +73,37 @@ jobs:
           path: |
             apps/web/playwright-report/
             apps/web/test-results/
+            apps/presentation/test-results/
+            apps/learn/test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  containers:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Build images and smoke-test the production Compose stack
+        run: node scripts/test-compose.mjs
+      - name: Upload container failure evidence
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compose-results
+          path: .artifacts/compose-smoke/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  release-readiness:
+    if: always()
+    needs: [checks, containers]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every release check to succeed
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          CONTAINERS_RESULT: ${{ needs.containers.result }}
+        run: test "$CHECKS_RESULT" = success && test "$CONTAINERS_RESULT" = success
