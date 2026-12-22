@@ -11,7 +11,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   checks:
@@ -82,14 +82,28 @@ jobs:
 
   containers:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version-file: .node-version
+      - name: Verify release packaging without publishing images
+        run: node --test scripts/package-release.test.mjs
       - name: Build images and smoke-test the production Compose stack
+        env:
+          CALENDO_EXPORT_IMAGES: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'true' || 'false' }}
         run: node scripts/test-compose.mjs
+      - name: Export tested release images
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested-images
+          path: .artifacts/tested-images/images.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+          overwrite: true
       - name: Upload container failure evidence
         if: failure()
         uses: actions/upload-artifact@v4
@@ -98,6 +112,47 @@ jobs:
           path: .artifacts/compose-smoke/
           if-no-files-found: ignore
           retention-days: 7
+
+  publish:
+    needs: [release-readiness]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      release_id: ${{ steps.release.outputs.release_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - uses: actions/download-artifact@v4
+        with:
+          name: tested-images
+          path: .artifacts/tested-images
+      - name: Load the tested images
+        run: docker load --input .artifacts/tested-images/images.tar
+      - name: Authenticate to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+      - name: Publish and package the release
+        id: release
+        run: |
+          node scripts/package-release.mjs
+          printf 'release_id=%s-%s-%s\n' "$GITHUB_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-bundle
+          path: .artifacts/release-bundle/
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
+      - name: Sign out of GHCR
+        if: always()
+        run: docker logout ghcr.io
 
   release-readiness:
     if: always()

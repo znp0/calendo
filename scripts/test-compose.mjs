@@ -249,6 +249,38 @@ try {
   await expectStatus('/api/v1/bookings', 201, { method: 'POST', body });
   await expectStatus('/api/v1/auth/logout', 204, { method: 'POST' });
   await expectStatus('/api/v1/auth/me', 401);
+
+  if (process.env.CALENDO_EXPORT_IMAGES === 'true') {
+    const sha = process.env.GITHUB_SHA ?? '';
+    assert.match(sha, /^[0-9a-f]{40}$/);
+    const output = join(root, '.artifacts/tested-images');
+    mkdirSync(output, { recursive: true });
+    const references = [];
+
+    for (const service of ['api', 'web', 'migrate']) {
+      const container = compose(['ps', '--all', '--quiet', service]).trim();
+      const image = execFileSync(
+        'docker',
+        ['inspect', '--format', '{{.Image}}', container],
+        {
+          encoding: 'utf8',
+        },
+      ).trim();
+      const reference = `calendo-tested-${service}:${sha}`;
+      execFileSync('docker', ['tag', image, reference]);
+      references.push(reference);
+    }
+
+    execFileSync(
+      'docker',
+      ['save', '--output', join(output, 'images.tar'), ...references],
+      {
+        timeout: 300_000,
+        stdio: 'inherit',
+      },
+    );
+  }
+
   console.log(
     'Compose smoke passed: migrations, HTTPS, sessions, CSRF, bookings, conflicts, persistence, cancellation, and logout.',
   );

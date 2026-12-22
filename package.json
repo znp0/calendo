@@ -20,6 +20,7 @@
     "test:e2e": "pnpm --filter @calendo/web test:e2e",
     "test:sso": "node apps/api/scripts/test-sso.mjs",
     "test:compose": "node scripts/test-compose.mjs",
+    "test:release": "node --test scripts/package-release.test.mjs",
     "api:types": "pnpm --filter @calendo/api build && pnpm --filter @calendo/web api:types",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
