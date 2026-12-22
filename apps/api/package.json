@@ -31,6 +31,7 @@
     "connect-pg-simple": "10.0.0",
     "express-rate-limit": "8.7.5",
     "express-session": "1.19.0",
+    "openid-client": "6.9.1",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1"
   },
@@ -48,6 +49,7 @@
     "@types/supertest": "^7.0.0",
     "eslint": "9.39.5",
     "jest": "30.2.0",
+    "jose": "6.3.1",
     "pg": "8.23.1",
     "prisma": "7.10.1",
     "supertest": "^7.0.0",

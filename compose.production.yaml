@@ -8,6 +8,11 @@ x-api-environment: &api-environment
   SESSION_SECRET: ${SESSION_SECRET:?Set a random session secret of at least 32 bytes}
   TRUST_PROXY: 'true'
   SWAGGER_ENABLED: 'false'
+  SSO_ENABLED: ${SSO_ENABLED:-false}
+  SSO_ISSUER: ${SSO_ISSUER:-}
+  SSO_CLIENT_ID: ${SSO_CLIENT_ID:-}
+  SSO_CLIENT_SECRET: ${SSO_CLIENT_SECRET:-}
+  SSO_CALLBACK_URL: ${SSO_CALLBACK_URL:-}
 
 services:
   postgres:
@@ -46,7 +51,7 @@ services:
       context: .
       target: api
     environment: *api-environment
-    networks: [database, backend]
+    networks: [database, backend, identity-egress]
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -120,6 +125,7 @@ services:
     stop_grace_period: 30s
 
 networks:
+  identity-egress:
   database:
     internal: true
   backend:

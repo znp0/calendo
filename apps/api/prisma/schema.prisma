@@ -30,19 +30,44 @@ enum BookingStatus {
 }
 
 model User {
-  id             String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name           String
-  email          String     @unique
-  passwordHash   String     @map("password_hash")
-  sessionVersion Int        @default(0) @map("session_version")
-  role           UserRole   @default(MEMBER)
-  status         UserStatus @default(ACTIVE)
-  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  email          String       @unique
+  passwordHash   String       @map("password_hash")
+  sessionVersion Int          @default(0) @map("session_version")
+  role           UserRole     @default(MEMBER)
+  status         UserStatus   @default(ACTIVE)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   bookings       Booking[]
+  ssoIdentity    SsoIdentity?
 
   @@index([role, status])
   @@map("users")
+}
+
+model SsoIdentity {
+  userId    String   @id @map("user_id") @db.Uuid
+  issuer    String
+  subject   String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@unique([issuer, subject])
+  @@map("sso_identities")
+}
+
+model SsoTransaction {
+  state          String   @id
+  sessionId      String   @map("session_id")
+  codeVerifier   String   @map("code_verifier")
+  nonce          String
+  userId         String?  @map("user_id") @db.Uuid
+  sessionVersion Int?     @map("session_version")
+  expiresAt      DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([expiresAt])
+  @@map("sso_transactions")
 }
 
 model Room {

@@ -39,6 +39,11 @@ export default defineConfig({
         SESSION_SECRET: 'disposable-playwright-session-secret',
         TRUST_PROXY: 'false',
         SWAGGER_ENABLED: 'true',
+        SSO_ENABLED: process.env.E2E_SSO ?? 'false',
+        SSO_ISSUER: process.env.E2E_SSO_ISSUER ?? '',
+        SSO_CLIENT_ID: 'calendo',
+        SSO_CLIENT_SECRET: process.env.E2E_SSO_CLIENT_SECRET ?? '',
+        SSO_CALLBACK_URL: `${webOrigin}/api/v1/auth/sso/callback`,
       },
     },
     {

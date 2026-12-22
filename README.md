@@ -4,11 +4,11 @@ Calendo is an internal meeting room booking and scheduling app. Employees can fi
 
 ## Local setup
 
-Copy `.env.example` and `apps/api/.env.example` to `.env` in their respective directories. Set matching PostgreSQL credentials and generate `SESSION_SECRET` with `openssl rand -hex 32`.
+Copy `.env.example` and `apps/api/.env.example` to `.env` in their respective directories. Set matching PostgreSQL credentials, a Keycloak administrator password, and generate `SESSION_SECRET` with `openssl rand -hex 32`.
 
 ```sh
 pnpm install
-pnpm db:up
+docker compose up -d
 pnpm --filter @calendo/api db:migrate
 pnpm dev
 ```
@@ -29,6 +29,10 @@ pnpm --filter @calendo/api bootstrap:admin
 ```
 
 Rerunning the command leaves existing accounts intact.
+
+## SSO
+
+Keycloak starts with the local stack. See the [Keycloak setup and demo guide](deploy/keycloak/README.md) to configure SSO alongside password login. Run `pnpm test:sso` for disposable Keycloak desktop/mobile acceptance tests; Docker is required.
 
 ## Production containers
 

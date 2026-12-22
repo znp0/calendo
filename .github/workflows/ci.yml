@@ -61,6 +61,8 @@ jobs:
         run: pnpm --filter @calendo/web exec playwright install --with-deps chromium
       - name: Run complete desktop and mobile acceptance tests
         run: pnpm test:e2e
+      - name: Run disposable Keycloak SSO acceptance tests
+        run: pnpm test:sso
       - name: Run presentation browser tests
         run: pnpm --filter @calendo/presentation test:e2e
       - name: Run learning app browser tests

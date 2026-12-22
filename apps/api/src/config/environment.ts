@@ -8,6 +8,12 @@ export interface Environment {
   sessionSecret: string;
   trustProxy: boolean;
   swaggerEnabled: boolean;
+  sso: {
+    issuer: string;
+    clientId: string;
+    clientSecret: string;
+    callbackUrl: string;
+  } | null;
 }
 
 export const environmentConfig = registerAs('environment', () =>
@@ -88,12 +94,69 @@ export function validateEnvironment(values: NodeJS.ProcessEnv): Environment {
     throw new Error('SWAGGER_ENABLED must be true or false.');
   }
 
+  const ssoEnabled = values.SSO_ENABLED ?? 'false';
+  if (ssoEnabled !== 'true' && ssoEnabled !== 'false') {
+    throw new Error('SSO_ENABLED must be true or false.');
+  }
+
+  let sso: Environment['sso'] = null;
+  if (ssoEnabled === 'true') {
+    const issuer = values.SSO_ISSUER ?? '';
+    const callbackUrl = values.SSO_CALLBACK_URL ?? '';
+    for (const [name, value] of [
+      ['SSO_ISSUER', issuer],
+      ['SSO_CALLBACK_URL', callbackUrl],
+    ] as const) {
+      try {
+        const url = new URL(value);
+        const localHttp =
+          nodeEnv !== 'production' &&
+          url.protocol === 'http:' &&
+          ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
+        if (
+          (url.protocol !== 'https:' && !localHttp) ||
+          url.username ||
+          url.password ||
+          url.search ||
+          url.hash ||
+          url.href !== value
+        ) {
+          throw new Error();
+        }
+        if (
+          name === 'SSO_CALLBACK_URL' &&
+          url.pathname !== '/api/v1/auth/sso/callback'
+        ) {
+          throw new Error();
+        }
+      } catch {
+        throw new Error(
+          `${name} must be an absolute HTTPS URL (loopback HTTP is allowed outside production), without credentials, query, or fragment; the callback path must be /api/v1/auth/sso/callback.`,
+        );
+      }
+    }
+    const clientId = values.SSO_CLIENT_ID ?? '';
+    const clientSecret = values.SSO_CLIENT_SECRET ?? '';
+    if (
+      !clientId.trim() ||
+      clientId.trim() !== clientId ||
+      !clientSecret.trim() ||
+      clientSecret.trim() !== clientSecret
+    ) {
+      throw new Error(
+        'SSO_CLIENT_ID and SSO_CLIENT_SECRET are required without surrounding whitespace when SSO is enabled.',
+      );
+    }
+    sso = { issuer, callbackUrl, clientId, clientSecret };
+  }
+
   return {
     nodeEnv,
     host,
     port,
     databaseUrl,
     sessionSecret,
+    sso,
     trustProxy: trustProxy === 'true',
     swaggerEnabled:
       swaggerValue === undefined

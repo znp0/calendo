@@ -88,4 +88,53 @@ describe('environment validation', () => {
       validateEnvironment({ ...validEnvironment, TRUST_PROXY: 'yes' }),
     ).toThrow('TRUST_PROXY');
   });
+
+  const ssoEnvironment = {
+    ...validEnvironment,
+    SSO_ENABLED: 'true',
+    SSO_ISSUER: 'http://127.0.0.1:8080/realms/calendo',
+    SSO_CLIENT_ID: 'calendo',
+    SSO_CLIENT_SECRET: 'disposable-client-secret',
+    SSO_CALLBACK_URL: 'http://127.0.0.1:3000/api/v1/auth/sso/callback',
+  };
+
+  it('disables SSO by default and permits loopback HTTP only outside production', () => {
+    expect(validateEnvironment(validEnvironment).sso).toBeNull();
+    expect(validateEnvironment(ssoEnvironment).sso).toMatchObject({
+      clientId: 'calendo',
+    });
+    expect(() =>
+      validateEnvironment({ ...ssoEnvironment, NODE_ENV: 'production' }),
+    ).toThrow('SSO_ISSUER');
+    expect(
+      validateEnvironment({
+        ...ssoEnvironment,
+        NODE_ENV: 'production',
+        SSO_ISSUER: 'https://identity.example.com/realms/calendo',
+        SSO_CALLBACK_URL:
+          'https://calendo.example.com/api/v1/auth/sso/callback',
+      }).sso,
+    ).not.toBeNull();
+  });
+
+  it.each([
+    ['SSO_ENABLED', 'yes'],
+    ['SSO_CLIENT_ID', ''],
+    ['SSO_CLIENT_SECRET', ''],
+    ['SSO_ISSUER', 'http://identity.example.com/realms/calendo'],
+    ['SSO_ISSUER', 'https://user:secret@identity.example.com/realms/calendo'],
+    ['SSO_ISSUER', 'https://identity.example.com/realms/calendo?secret=hidden'],
+    ['SSO_CALLBACK_URL', 'https://calendo.example.com/other'],
+    [
+      'SSO_CALLBACK_URL',
+      'https://calendo.example.com/api/v1/auth/sso/callback#fragment',
+    ],
+  ])(
+    'rejects invalid SSO configuration for %s without exposing submitted values',
+    (key, value) => {
+      expect(() =>
+        validateEnvironment({ ...ssoEnvironment, [key]: value }),
+      ).toThrow(key);
+    },
+  );
 });

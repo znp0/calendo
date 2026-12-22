@@ -14,12 +14,17 @@ import { CsrfGuard } from '@/modules/auth/csrf.guard';
 import { RolesGuard } from '@/modules/auth/roles.guard';
 import { SessionAuthGuard } from '@/modules/auth/session-auth.guard';
 import { SessionService } from '@/modules/auth/session.service';
+import { OidcClientService } from '@/modules/auth/oidc-client.service';
+import { SsoController } from '@/modules/auth/sso.controller';
+import { SsoService } from '@/modules/auth/sso.service';
 
 @Module({
-  controllers: [AuthController],
+  controllers: [AuthController, SsoController],
   providers: [
     AuthService,
     SessionService,
+    OidcClientService,
+    SsoService,
     { provide: APP_GUARD, useClass: SessionAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     CsrfGuard,
@@ -46,7 +51,11 @@ export class AuthModule implements NestModule {
             ),
         }),
       )
-      .forRoutes({ path: 'auth/login', method: RequestMethod.POST });
+      .forRoutes(
+        { path: 'auth/login', method: RequestMethod.POST },
+        { path: 'auth/sso/login', method: RequestMethod.POST },
+        { path: 'auth/sso/connection', method: RequestMethod.POST },
+      );
 
     consumer
       .apply(this.sessions.middleware)

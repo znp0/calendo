@@ -8,6 +8,9 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { LoginForm } from '@/features/account/login-form';
 import { getServerSession } from '@/features/account/server-session';
+import { isSsoEnabled } from '@/features/account/server-sso';
+import { SsoButton } from '@/features/account/sso-button';
+import { getSsoNotice } from '@/features/account/sso-notice';
 
 export const metadata: Metadata = { title: 'Sign in | Calendo' };
 
@@ -16,18 +19,22 @@ interface LoginPageProps {
 }
 
 async function LoginContent({ searchParams }: LoginPageProps) {
-  const [session, { notice }] = await Promise.all([
+  const [session, { notice }, ssoEnabled] = await Promise.all([
     getServerSession(),
     searchParams,
+    isSsoEnabled(),
   ]);
   if (session.status === 'authenticated') {
     redirect('/');
   }
 
-  let message: string | undefined;
+  let message = getSsoNotice(notice);
   if (notice === 'password-changed') {
     message = 'Password changed. Sign in with your new password.';
-  } else if (notice === 'expired' || session.status === 'expired') {
+  } else if (
+    !message &&
+    (notice === 'expired' || session.status === 'expired')
+  ) {
     message = 'Your session expired. Sign in to continue.';
   }
 
@@ -63,11 +70,15 @@ async function LoginContent({ searchParams }: LoginPageProps) {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             {message && (
-              <Alert role="status">
+              <Alert
+                variant={getSsoNotice(notice) ? 'destructive' : 'default'}
+                role={getSsoNotice(notice) ? 'alert' : 'status'}
+              >
                 <AlertDescription>{message}</AlertDescription>
               </Alert>
             )}
             <LoginForm />
+            {ssoEnabled && <SsoButton />}
           </CardContent>
         </Card>
       </main>
