@@ -89,7 +89,7 @@ jobs:
         with:
           node-version-file: .node-version
       - name: Verify release packaging without publishing images
-        run: node --test scripts/package-release.test.mjs
+        run: node --test scripts/*release.test.mjs
       - name: Build images and smoke-test the production Compose stack
         env:
           CALENDO_EXPORT_IMAGES: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && 'true' || 'false' }}
@@ -153,6 +153,76 @@ jobs:
       - name: Sign out of GHCR
         if: always()
         run: docker logout ghcr.io
+
+  deploy:
+    needs: [publish]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.PRODUCTION_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    environment: production
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    concurrency:
+      group: calendo-production-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-bundle
+          path: release-bundle
+      - name: Transfer configuration and start the release
+        env:
+          RELEASE_ID: ${{ needs.publish.outputs.release_id }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$RELEASE_ID" =~ ^[0-9a-f]{40}-[0-9]+-[0-9]+$ ]]
+          : "${SSH_HOST:?Missing SSH_HOST}"
+          : "${SSH_USER:?Missing SSH_USER}"
+          : "${SSH_PRIVATE_KEY:?Missing SSH_PRIVATE_KEY}"
+          : "${SSH_KNOWN_HOSTS:?Missing SSH_KNOWN_HOSTS}"
+          [[ "$SSH_HOST" =~ ^[a-zA-Z0-9:][a-zA-Z0-9.:-]*$ ]]
+          [[ "$SSH_USER" =~ ^[a-zA-Z_][a-zA-Z0-9_-]*\$?$ ]]
+          [[ "${SSH_PORT:-}" =~ ^[0-9]{1,5}$ ]]
+          (( 10#$SSH_PORT >= 1 && 10#$SSH_PORT <= 65535 ))
+          (cd release-bundle && sha256sum -c release.tar.gz.sha256)
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -f -- "$ssh_dir/key" "$ssh_dir/known_hosts"; rmdir -- "$ssh_dir"' EXIT
+          printf '%s\n' "$SSH_PRIVATE_KEY" > "$ssh_dir/key"
+          printf '%s\n' "$SSH_KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          chmod 600 "$ssh_dir/key" "$ssh_dir/known_hosts"
+          options=(
+            -F /dev/null
+            -i "$ssh_dir/key"
+            -o BatchMode=yes
+            -o IdentitiesOnly=yes
+            -o StrictHostKeyChecking=yes
+            -o UserKnownHostsFile="$ssh_dir/known_hosts"
+            -o GlobalKnownHostsFile=/dev/null
+            -o ForwardAgent=no
+            -o ClearAllForwardings=yes
+            -o ConnectTimeout=15
+            -o ServerAliveInterval=15
+            -o ServerAliveCountMax=4
+          )
+          target="$SSH_USER@$SSH_HOST"
+          scp_host="$SSH_HOST"
+          if [[ "$scp_host" == *:* ]]; then
+            scp_host="[$scp_host]"
+          fi
+          ssh -T -p "$SSH_PORT" "${options[@]}" "$target" \
+            "install -d -m 0700 /srv/calendo/incoming/$RELEASE_ID"
+          scp -P "$SSH_PORT" "${options[@]}" \
+            release-bundle/release.tar.gz release-bundle/release.tar.gz.sha256 \
+            "$SSH_USER@$scp_host:/srv/calendo/incoming/$RELEASE_ID/"
+          ssh -T -p "$SSH_PORT" "${options[@]}" "$target" \
+            "/srv/calendo/bin/deploy.sh $RELEASE_ID"
 
   release-readiness:
     if: always()
