@@ -181,6 +181,13 @@ jobs:
         with:
           name: release-bundle
           path: release-bundle
+      - name: Connect to the production VPN
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:calendo-ci
+          ping: ${{ secrets.SSH_HOST }}
       - name: Transfer configuration and start the release
         env:
           RELEASE_ID: ${{ needs.publish.outputs.release_id }}
