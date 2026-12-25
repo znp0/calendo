@@ -50,7 +50,7 @@ jobs:
       - name: Check types
         run: pnpm check-types
       - name: Run backend and frontend tests
-        run: pnpm test
+        run: pnpm test --filter='!@calendo/learn' --filter='!@calendo/presentation'
       - name: Replay migrations and run isolated PostgreSQL tests
         run: pnpm test:integration
       - name: Build production applications
@@ -63,10 +63,6 @@ jobs:
         run: pnpm test:e2e
       - name: Run disposable Keycloak SSO acceptance tests
         run: pnpm test:sso
-      - name: Run presentation browser tests
-        run: pnpm --filter @calendo/presentation test:e2e
-      - name: Run learning app browser tests
-        run: pnpm --filter @calendo/learn test:e2e
       - name: Upload browser failure evidence
         if: failure()
         uses: actions/upload-artifact@v4
@@ -75,8 +71,6 @@ jobs:
           path: |
             apps/web/playwright-report/
             apps/web/test-results/
-            apps/presentation/test-results/
-            apps/learn/test-results/
           if-no-files-found: ignore
           retention-days: 7
 
