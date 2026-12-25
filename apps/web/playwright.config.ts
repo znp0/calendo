@@ -47,11 +47,12 @@ export default defineConfig({
       },
     },
     {
-      command: 'pnpm exec next start --hostname 127.0.0.1',
+      command: 'pnpm start',
       url: webOrigin,
       reuseExistingServer: false,
       env: {
         NODE_ENV: 'production',
+        HOSTNAME: '127.0.0.1',
         PORT: webPort,
         API_PROXY_ORIGIN: apiOrigin,
       },
