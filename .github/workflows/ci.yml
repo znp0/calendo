@@ -113,6 +113,17 @@ jobs:
           if-no-files-found: ignore
           retention-days: 7
 
+  release-readiness:
+    if: always()
+    needs: [checks, containers]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require every release check to succeed
+        env:
+          CHECKS_RESULT: ${{ needs.checks.result }}
+          CONTAINERS_RESULT: ${{ needs.containers.result }}
+        run: test "$CHECKS_RESULT" = success && test "$CONTAINERS_RESULT" = success
+
   publish:
     needs: [release-readiness]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -223,14 +234,3 @@ jobs:
             "$SSH_USER@$scp_host:/srv/calendo/incoming/$RELEASE_ID/"
           ssh -T -p "$SSH_PORT" "${options[@]}" "$target" \
             "/srv/calendo/bin/deploy.sh $RELEASE_ID"
-
-  release-readiness:
-    if: always()
-    needs: [checks, containers]
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Require every release check to succeed
-        env:
-          CHECKS_RESULT: ${{ needs.checks.result }}
-          CONTAINERS_RESULT: ${{ needs.containers.result }}
-        run: test "$CHECKS_RESULT" = success && test "$CONTAINERS_RESULT" = success
