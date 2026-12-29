@@ -34,6 +34,10 @@ function fixture(t) {
     join(root, 'deploy/Caddyfile'),
     join(directory, 'deploy/Caddyfile'),
   );
+  copyFileSync(
+    join(root, 'deploy/compose.tailscale.yaml'),
+    join(directory, 'deploy/compose.tailscale.yaml'),
+  );
 
   // Registry operations are recorded; Compose parsing uses the real CLI without a daemon.
   writeFileSync(
@@ -122,7 +126,12 @@ test('packages tested images and preserves VM configuration without CI secrets',
       .trim()
       .split('\n')
       .sort(),
-    ['compose.json', 'deploy/Caddyfile', 'manifest.json'].sort(),
+    [
+      'compose.json',
+      'deploy/Caddyfile',
+      'deploy/compose.tailscale.yaml',
+      'manifest.json',
+    ].sort(),
   );
 
   const extracted = join(context.directory, 'extracted');
@@ -177,6 +186,10 @@ test('packages tested images and preserves VM configuration without CI secrets',
   assert.equal(
     readFileSync(join(extracted, 'deploy/Caddyfile'), 'utf8'),
     readFileSync(join(root, 'deploy/Caddyfile'), 'utf8'),
+  );
+  assert.equal(
+    readFileSync(join(extracted, 'deploy/compose.tailscale.yaml'), 'utf8'),
+    readFileSync(join(root, 'deploy/compose.tailscale.yaml'), 'utf8'),
   );
 
   const runtime = {
