@@ -1,0 +1,9 @@
+services:
+  caddy:
+    volumes:
+      - type: bind
+        source: /var/run/tailscale
+        target: /var/run/tailscale
+        read_only: true
+        bind:
+          create_host_path: false

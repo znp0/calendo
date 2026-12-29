@@ -105,6 +105,10 @@ writeFileSync(
 );
 
 copyFileSync('deploy/Caddyfile', '.artifacts/release-config/deploy/Caddyfile');
+copyFileSync(
+  'deploy/compose.tailscale.yaml',
+  '.artifacts/release-config/deploy/compose.tailscale.yaml',
+);
 execFileSync(
   'docker',
   [
@@ -125,6 +129,7 @@ execFileSync('tar', [
   '.artifacts/release-config',
   'compose.json',
   'deploy/Caddyfile',
+  'deploy/compose.tailscale.yaml',
   'manifest.json',
 ]);
 writeFileSync(
